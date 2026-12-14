@@ -158,8 +158,8 @@ def retarget(key, start, end, blend):
                            ("spine1", "Chest2"), ("chest", "Chest4"),
                            ("neck", "Neck"), ("head", "Head")]:
         world[target] = r[source] @ rest[target]
-    world["neck"] = world["neck"] @ turn(0, -.26)
-    world["head"] = world["head"] @ turn(0, -.23)
+    world["neck"] = world["neck"] @ turn(0, -.325)
+    world["head"] = world["head"] @ turn(0, -.305)
 
     for side, s in (("Left", 1), ("Right", -1)):
         suffix = "_" + side[0]
@@ -177,9 +177,9 @@ def retarget(key, start, end, blend):
 
         collar = "shoulder"+suffix
         world[collar] = joint("Collar") @ rest[collar]
-        flex = .14 + .14 * joint("Elbow")[:, 2, 0] * s
-        world["upperarm"+suffix] = arm("Shoulder", flex, .04, -.015)
-        world["forearm"+suffix] = arm("Elbow", -flex, .17, .055)
+        flex = (.175 if moving else .208) + .14 * joint("Elbow")[:, 2, 0] * s
+        world["upperarm"+suffix] = arm("Shoulder", flex, .04, -.051)
+        world["forearm"+suffix] = arm("Elbow", -flex-.048, .17, .095)
         hand = "hand"+suffix
         world[hand] = arm("Wrist", -.09, .29, .20)
 
@@ -211,7 +211,8 @@ def retarget(key, start, end, blend):
             name = target+suffix
             world[name] = joint(source) @ rest[name]
             if target in ("thigh", "calf"):
-                world[name] = stride @ world[name]
+                stance = stride if moving else turn(2, s * .033)
+                world[name] = stance @ world[name]
 
         clear_legs(world, parents, offsets, suffix, s)
 

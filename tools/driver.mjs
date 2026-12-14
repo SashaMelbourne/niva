@@ -41,8 +41,8 @@ for(let y=0;y<rows.length;y++){
     for(let i=0;i<steps;i++){
         const angle=i*2*Math.PI/steps;
         const s=Math.sin(angle), c=Math.cos(angle);
-        const r=radius*(1+.012*Math.cos(36*angle));
-        pos.push(s*r,h+c*radius*.26,c*r*1.263-.006);
+        const r=radius*.946*(1+.01*Math.cos(36*angle));
+        pos.push(s*r,h+.015+c*radius*.30,c*r*1.285-.006);
         const up=(r0-r1)/Math.max(.001,h1-h0), fold=.22*Math.sin(36*angle);
         const v=[s+c*fold,up,(c-s*fold)*.8-up*.19];
         norm.push(...v.map(q=>q/Math.hypot(...v)));

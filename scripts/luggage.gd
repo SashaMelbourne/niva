@@ -54,7 +54,7 @@ func _batch(node: MultiMeshInstance3D,mesh: Mesh) -> void:
 		batch.set_instance_color(i,parts[i][1])
 	parts.clear()
 	node.multimesh=batch
-	node.layers=4
+	node.layers=4|8
 	add_child(node)
 
 func _piece(at: Vector3,size: Vector3,color: String,basis:=Basis.IDENTITY) -> void:
@@ -90,7 +90,7 @@ func _strap(parent: Node3D,points: Array[Vector3],width: float,color: String) ->
 				for index in [prev-1,prev,k,k,k-1,prev-1]:surface.add_index(index)
 	var strap:=MeshInstance3D.new()
 	strap.mesh=surface.commit()
-	strap.layers=4
+	strap.layers=4|8
 	parent.add_child(strap)
 
 func _pack() -> void:
@@ -111,13 +111,13 @@ func _pack() -> void:
 		_piece(Vector3(x,.061,.165),Vector3(.043,.013,.006),"a08658")
 
 func _satchel() -> void:
-	_strap(bag,[Vector3(.205,-.29,.087),Vector3(.182,-.22,-.077),Vector3(-.12,.157,-.15),
+	_strap(bag,[Vector3(.21,-.29,.118),Vector3(.182,-.22,-.077),Vector3(-.12,.157,-.15),
 		Vector3(-.126,.276,.025),Vector3(-.095,.185,.17),Vector3(.015,-.062,.174),
-		Vector3(.103,-.279,.178)],.034,"5b3727")
+		Vector3(.106,-.26,.224)],.034,"5b3727")
 	_piece(Vector3(-.03,.04,.18),Vector3(.045,.03,.009),"b29460",Basis(Vector3.BACK,.44))
 	_piece(Vector3(-.03,.04,.185),Vector3(.032,.016,.006),"503023",Basis(Vector3.BACK,.44))
-	var tilt:=Basis(Vector3.UP,.69)*Basis(Vector3.BACK,.16)
-	var center:=Vector3(.166,-.335,.13)
+	var tilt:=Basis(Vector3.UP,.65)*Basis(Vector3.BACK,.16)
+	var center:=Vector3(.178,-.321,.177)
 	_piece(center,Vector3(.233,.214,.088),"643927",tilt)
 	_piece(center+tilt*Vector3(0,.044,.024),Vector3(.242,.13,.057),"45261c",tilt)
 	_piece(center+tilt*Vector3(0,.049,.025),Vector3(.241,.125,.061),"855139",tilt)

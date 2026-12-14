@@ -34,6 +34,7 @@ var overlay
 var inventory_menu:=preload("res://scripts/inventory_menu.gd").new()
 var audio
 var vehicle_probe: ReflectionProbe
+var driver_fill:=OmniLight3D.new()
 var paint_view: SubViewport
 var paint_cam: Camera3D
 var sun_source: Vector3
@@ -186,6 +187,15 @@ func _light() -> void:
 	sun.shadow_bias=.023
 	sun.shadow_normal_bias=.53
 	add_child(sun)
+	# Soft sky fill on the driver and his gear only. Keep the parked car
+	# and the ground in the same dusk light when he steps out.
+	driver_fill.light_cull_mask=8
+	driver_fill.light_color=Color("dfebff")
+	driver_fill.light_specular=.18
+	driver_fill.omni_range=5.8
+	driver_fill.omni_attenuation=1.2
+	driver_fill.visible=false
+	add_child(driver_fill)
 
 func _probes() -> void:
 	# A world-aligned local probe samples the houses, wires and trees, excluding
@@ -267,6 +277,11 @@ func _follow(dt: float) -> void:
 	var pos:=pose.origin
 	if vehicle_probe:
 		var center: Vector3=driver.position if driver.on_foot() else pos
+		driver_fill.visible=driver.progress>.42 and not village.home.inside
+		if driver_fill.visible:
+			var feet: Vector3=driver.position if driver.on_foot() else pose*(driver.rig.STAND-Vector3.UP*car.LIFT)
+			driver_fill.position=feet+Vector3(.32,3.35,2.1)
+			driver_fill.light_energy=2.8*smoothstep(.42,.93,driver.progress)
 		land.traces.upload(Vector2(center.x,center.z))
 		land.ground.set_shader_parameter("on_foot",driver.on_foot())
 		if driver.on_foot():

@@ -7,7 +7,7 @@ void vertex(){
 void fragment(){
 	// Knit is measured around the cap, with a folded brim above the brow.
 	float phi=atan(local.x,(local.z+.006)/1.263);
-	float h=local.y-.206*(local.z+.006);
+	float h=local.y-.015-.247*(local.z+.006);
 	float cuff=1.-smoothstep(.107,.114,h);
 	float rib=.5+.5*cos(phi*36.);
 	float thread=.5+.5*cos(1500.*h+3.*sin(phi*72.));

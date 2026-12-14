@@ -30,7 +30,7 @@ func setup_model(parent: Node,is_driver:=false) -> void:
 	for i in bones.get_bone_count():indices[bones.get_bone_name(i)]=i
 	for mesh in model.find_children("*","MeshInstance3D",true,false):
 		mesh.extra_cull_margin=1.6
-		mesh.layers=4
+		mesh.layers=4|8 if is_driver else 4
 		mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		var mat:=mesh.mesh.surface_get_material(0) as StandardMaterial3D
 		if mat.albedo_texture:

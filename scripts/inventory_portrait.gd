@@ -7,6 +7,7 @@ const SIZE:=Vector2(480,900)
 var rig:=preload("res://scripts/driver_pose.gd").new()
 var luggage:=preload("res://scripts/luggage.gd").new()
 var camera:=Camera3D.new()
+var glance:=Vector2.ZERO
 
 func setup(contents: Inventory) -> void:
 	size=Vector2i(SIZE*1.5)
@@ -34,12 +35,12 @@ func setup(contents: Inventory) -> void:
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
 	camera.size=2.19
 	add_child(camera)
-	camera.position=Vector3(.88,1.08,4.)
+	camera.position=Vector3(1.02,1.08,4.)
 	camera.look_at(Vector3(0,.893,0))
 	camera.current=true
-	_light(Vector3(-2.4,3.8,3.),"ffe2c3",1.82,true)
-	_light(Vector3(2.4,2.,-3.),"ffce91",2.55,false)
-	_light(Vector3(3.,.5,2.),"a6c5e0",.53,false)
+	_light(Vector3(-2.6,3.2,3.),"ffe7d2",1.66,true)
+	_light(Vector3(2.4,2.,-3.),"ffce91",2.85,false)
+	_light(Vector3(3.,.5,2.),"a6c5e0",.46,false)
 
 func _light(from: Vector3,tint: String,power: float,shadows: bool) -> void:
 	var sun:=DirectionalLight3D.new()
@@ -53,12 +54,18 @@ func _light(from: Vector3,tint: String,power: float,shadows: bool) -> void:
 	add_child(sun)
 	sun.look_at(-from)
 
-func advance(dt: float) -> void:
+func advance(dt: float,selected:=Vector2i(-1,-1)) -> void:
 	rig.player.advance(dt)
-	# Lift the gaze a little from the walking clip's resting pose.
+	# Follow the chosen compartment with the head, keeping the idle motion.
+	var target:=Vector2.ZERO
+	if selected.x==Inventory.POCKETS:
+		target=Vector2(.16 if selected.y%2 else -.16,.21 if selected.y>=2 else .14)
+	elif selected.x>=0:
+		target=Vector2(.21 if selected.x==Inventory.BACKPACK else -.21,.065)
+	glance=glance.lerp(target,1.-exp(-dt*8.))
 	var head: int=rig.indices.head
 	var rot:=rig.bones.get_bone_pose_rotation(head)
-	rig.bones.set_bone_pose_rotation(head,rot*Quaternion(Vector3.RIGHT,-.093)*Quaternion(Vector3.UP,.085))
+	rig.bones.set_bone_pose_rotation(head,rot*Quaternion(Vector3.RIGHT,glance.y-.045)*Quaternion(Vector3.UP,glance.x-.025))
 
 func draw(canvas: Control) -> void:
 	canvas.draw_texture_rect(get_texture(),Rect2(ORIGIN,SIZE),false)
@@ -69,9 +76,9 @@ func _project(bone: String,offset: Vector3) -> Vector2:
 
 func pocket(index: int) -> Vector2:
 	var side:=1. if index%2 else -1.
-	if index<2:return _project("spine",Vector3(.104*side,.006,.15))
-	if index==3 and luggage.bag.visible:return _project("hips",Vector3(.101,-.181,.085))
-	return _project("hips",Vector3(.136*side,-.144,.09))
+	if index<2:return _project("spine",Vector3(.104*side,.045,.15))
+	if index==3 and luggage.bag.visible:return _project("hips",Vector3(.078,-.195,.085))
+	return _project("hips",Vector3(.132*side,-.094,.09))
 
 func strap(place: int) -> Vector2:
 	if place==Inventory.BACKPACK:return _project("chest",Vector3(.128,.126,.155))

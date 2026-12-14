@@ -91,6 +91,8 @@ func _run() -> void:
 	check(menu.portrait.rig.player.current_animation_position>initial,"Preview animation paused with the world")
 	if snapshots:await game._shot("inventory")
 	key(KEY_ENTER)
+	await process_frame
+	check(menu.portrait.glance.x<0. and menu.portrait.glance.y>0.,"Driver did not look at the chosen pocket")
 	key(KEY_RIGHT)
 	key(KEY_ENTER)
 	await process_frame

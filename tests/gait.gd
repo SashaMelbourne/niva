@@ -22,11 +22,16 @@ func _test() -> void:
 	bones=model.find_children("*","Skeleton3D",true,false)[0]
 	player=model.find_children("*","AnimationPlayer",true,false)[0]
 	var has_fabric_uv:=false
+	var eye_vertices:=[0,0]
 	for node: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 		var arrays:=node.mesh.surface_get_arrays(0)
 		if arrays[Mesh.ARRAY_BONES]!=null and arrays[Mesh.ARRAY_TEX_UV2]!=null:
 			has_fabric_uv=arrays[Mesh.ARRAY_TEX_UV2].size()==arrays[Mesh.ARRAY_VERTEX].size()
+			for i in arrays[Mesh.ARRAY_TEX_UV2].size():
+				if arrays[Mesh.ARRAY_TEX_UV2][i].x>1.7:
+					eye_vertices[int(arrays[Mesh.ARRAY_VERTEX][i].x>0.)]+=1
 	check(has_fabric_uv,"Driver clothing lost its bind-space UVs")
+	check(eye_vertices[0]>0 and eye_vertices[1]>0,"Missing iris coordinates")
 	for clip in ["idle","walk"]:
 		player.play(clip)
 		var frames:=roundi(player.current_animation_length*30.)
@@ -57,6 +62,9 @@ func _test() -> void:
 			check(first.distance_to(prev)<.003,"Open loop")
 			if clip=="walk":
 				check(front-rear>.16 and opposite<0.,"Arm swing out of phase")
-			else:check(front-rear<.08,"Hands swinging while standing")
+			else:
+				check(front-rear<.08,"Hands swinging while standing")
+				var stance:=point("foot_L").x-point("foot_R").x
+				check(stance>.22 and stance<.39,"Idle feet too close together or spread apart")
 	print("GAIT ","FAIL" if failed else "PASS")
 	quit(1 if failed else 0)

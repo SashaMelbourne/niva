@@ -88,7 +88,7 @@ func close() -> void:
 
 func _process(dt: float) -> void:
 	if not visible:return
-	portrait.advance(dt)
+	portrait.advance(dt,selected)
 	for i in markers.size():
 		markers[i].position=portrait.pocket(i)-markers[i].size*.5
 	canvas.queue_redraw()
