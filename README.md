@@ -4,7 +4,7 @@
 
 ## Запуск
 
-В [релизе 0.1.7](https://github.com/SashaMelbourne/niva/releases/tag/v0.1.7) есть сборка для Mac и видео прогулки через лужи к собаке и коту. Распакуй `Niva-macOS.zip` и открой `Niva.app`. Если собираешь проект локально, приложение появится в папке `build`.
+В [релизе 0.1.7](https://github.com/SashaMelbourne/niva/releases/tag/v0.1.7) доступна сборка для Mac. Распакуй `Niva-macOS.zip` и открой `Niva.app`. Если собираешь проект локально, приложение появится в папке `build`.
 
 На Windows распакуй `build/Niva-Windows.zip` в отдельную папку, оставь `Niva.pck` рядом с `Niva.exe` и запусти `Niva.exe`. Для игры установка Godot и Blender не требуется.
 
