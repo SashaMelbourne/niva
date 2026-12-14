@@ -2,7 +2,7 @@
 
 Изображения предметов в инвентаре созданы с помощью ImageGen. Атлас находится в `assets/inventory/items.png`, описание для генерации — в `tools/inventory-art.md`.
 
-Водитель и жители домов созданы на основе модели [Casual Walker v1, tevy.dev](https://tevy.dev/models/casual-walker) под [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Использованы сетка, текстуры и скелет. Для игры добавлены вязаная шапка, материалы одежды, движения в салоне и у окна, выход и посадка.
+Голова водителя взята из [Human Head, Grab3D](https://grab3d.com/models/anatomy/human-head/), тело, куртка, джинсы и ботинки — из [Man in Winter Jacket, Mint](https://mint.gg/free-3d-models/man-in-winter-jacket). Скелет, кисти водителя и модели жителей основаны на [Casual Walker v1, tevy.dev](https://tevy.dev/models/casual-walker). Все три модели доступны по [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Для игры упрощена сетка головы, одежда привязана к скелету, добавлены вязаная шапка, воротник, манжеты, материалы и движения в салоне, у окна, при выходе и посадке.
 
 В ходьбе и стойке водителя использованы фрагменты записей `Neutral_FW` и `Neutral_ID` из [100STYLE Dataset](https://zenodo.org/records/8127870) (Ian Mason, Sebastian Starke, Taku Komura), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Движения перенесены на другой скелет и зациклены. Скорректированы длина шага, опора стоп, наклон головы, сгиб локтей и траектории кистей. Движение пальцев добавлено для игры.
 

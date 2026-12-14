@@ -65,7 +65,7 @@ func advance(dt: float,selected:=Vector2i(-1,-1)) -> void:
 	glance=glance.lerp(target,1.-exp(-dt*8.))
 	var head: int=rig.indices.head
 	var rot:=rig.bones.get_bone_pose_rotation(head)
-	rig.bones.set_bone_pose_rotation(head,rot*Quaternion(Vector3.RIGHT,glance.y-.045)*Quaternion(Vector3.UP,glance.x-.025))
+	rig.bones.set_bone_pose_rotation(head,rot*Quaternion(Vector3.RIGHT,glance.y+.049)*Quaternion(Vector3.UP,glance.x-.025))
 
 func draw(canvas: Control) -> void:
 	canvas.draw_texture_rect(get_texture(),Rect2(ORIGIN,SIZE),false)
@@ -76,10 +76,10 @@ func _project(bone: String,offset: Vector3) -> Vector2:
 
 func pocket(index: int) -> Vector2:
 	var side:=1. if index%2 else -1.
-	if index<2:return _project("spine",Vector3(.104*side,.045,.15))
+	if index<2:return _project("spine",Vector3(.128*side,.046,.15))
 	if index==3 and luggage.bag.visible:return _project("hips",Vector3(.078,-.195,.085))
 	return _project("hips",Vector3(.132*side,-.094,.09))
 
 func strap(place: int) -> Vector2:
-	if place==Inventory.BACKPACK:return _project("chest",Vector3(.128,.126,.155))
-	return _project("chest",Vector3(-.071,.129,.177))
+	if place==Inventory.BACKPACK:return _project("chest",Vector3(.128,.126,.118))
+	return _project("chest",Vector3(-.085,.129,.152))

@@ -103,16 +103,16 @@ func _pack() -> void:
 		_piece(Vector3(.091*s,.108,-.315),Vector3(.033,.183,.017),"65412e")
 		_piece(Vector3(.091*s,.064,-.323),Vector3(.041,.032,.011),"c7a361")
 		var x:=s*.128
-		_strap(backpack,[Vector3(x,.137,-.159),Vector3(x,.26,-.041),Vector3(x,.244,.082),
-			Vector3(x,.123,.155),Vector3(x,-.024,.139),Vector3(s*.159,-.104,.126),
+		_strap(backpack,[Vector3(x,.119,-.159),Vector3(x,.221,-.041),Vector3(x,.222,.027),Vector3(x,.201,.084),
+			Vector3(x,.123,.118),Vector3(x,-.024,.137),Vector3(s*.159,-.104,.126),
 			Vector3(s*.177,-.146,.089),
 			Vector3(s*.163,-.154,-.118)],.049,"756449")
-		_piece(Vector3(x,.061,.159),Vector3(.058,.034,.012),"453a2c")
-		_piece(Vector3(x,.061,.165),Vector3(.043,.013,.006),"a08658")
+		_piece(Vector3(x,.061,.132),Vector3(.058,.034,.012),"453a2c")
+		_piece(Vector3(x,.061,.138),Vector3(.043,.013,.006),"a08658")
 
 func _satchel() -> void:
 	_strap(bag,[Vector3(.21,-.29,.118),Vector3(.182,-.22,-.077),Vector3(-.12,.157,-.15),
-		Vector3(-.126,.276,.025),Vector3(-.095,.185,.17),Vector3(.015,-.062,.174),
+		Vector3(-.126,.231,.025),Vector3(-.095,.149,.143),Vector3(.015,-.062,.174),
 		Vector3(.106,-.26,.224)],.034,"5b3727")
 	_piece(Vector3(-.03,.04,.18),Vector3(.045,.03,.009),"b29460",Basis(Vector3.BACK,.44))
 	_piece(Vector3(-.03,.04,.185),Vector3(.032,.016,.006),"503023",Basis(Vector3.BACK,.44))

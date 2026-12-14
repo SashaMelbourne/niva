@@ -13,7 +13,7 @@ const NONE:=Vector2i(-1,-1)
 const INK:=Color("f7efdc")
 const AMBER:=Color("ffc37d")
 const DIM:=Color("cccbbb")
-const POCKET_NAMES:=["Правый карман толстовки","Левый карман толстовки","Правый карман джинсов","Левый карман джинсов"]
+const POCKET_NAMES:=["Правый карман куртки","Левый карман куртки","Правый карман джинсов","Левый карман джинсов"]
 
 var inventory: Inventory
 var at_car:=false

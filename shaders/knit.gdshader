@@ -5,20 +5,14 @@ void vertex(){
 	local=VERTEX;
 }
 void fragment(){
-	// Knit is measured around the cap, with a folded brim above the brow.
-	float phi=atan(local.x,(local.z+.006)/1.263);
-	float h=local.y-.015-.247*(local.z+.006);
-	float cuff=1.-smoothstep(.107,.114,h);
-	float rib=.5+.5*cos(phi*36.);
-	float thread=.5+.5*cos(1500.*h+3.*sin(phi*72.));
-	float edge=1.-smoothstep(.0,.004,abs(h-.111));
-	vec3 wool=mix(vec3(.103,.030,.017),vec3(.236,.079,.036),.35+.44*rib+.14*thread);
-	ALBEDO=wool*(.82+.13*cuff-.51*edge);
-	float label=max(abs(phi-.63)*.098-.019,abs(h-.085)-.014);
-	if(label<.0){
-		float seam=smoothstep(-.003,-.002,label);
-		ALBEDO=mix(vec3(.32,.174,.071),vec3(.08,.034,.016),seam);
-	}
+	float phi=atan(local.x,(local.z-.0015)/1.16);
+	float h=UV.x;
+	float cuff=1.-smoothstep(.173,.176,h);
+	float rib=.5+.5*cos(phi*48.);
+	float thread=.5+.5*cos(1760.*h+3.*sin(phi*96.));
+	float edge=1.-smoothstep(.0,.003,abs(h-.175));
+	vec3 wool=mix(vec3(.061,.015,.008),vec3(.195,.058,.022),.42+.32*rib+.14*thread);
+	ALBEDO=wool*(.91+.1*cuff-.51*edge);
 	ROUGHNESS=.96;
 	SPECULAR=.16;
 	RIM=.18;

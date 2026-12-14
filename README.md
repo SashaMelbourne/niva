@@ -31,7 +31,7 @@
 
 ## Инвентарь
 
-Нажми Tab за рулём или пешком. Игра встанет на паузу. Линии от предметов покажут, что лежит в правом и левом карманах толстовки и джинсов. В начале поездки у героя 0 ₽. Деньги не занимают места.
+Нажми Tab за рулём или пешком. Игра встанет на паузу. Линии от предметов покажут, что лежит в правом и левом карманах куртки и джинсов. В начале поездки у героя 0 ₽. Деньги не занимают места.
 
 В машине или у водительской двери можно взять рюкзак на 8 мест и сумку на 4 места. Можно носить оба сразу. Если оставишь рюкзак или сумку в Ниве, вещи останутся внутри до твоего возвращения.
 
@@ -150,11 +150,13 @@ godot --path . --resolution 1440x900 --write-movie build/sample.avi --fixed-fps 
 
 ## Изменение ассетов
 
-Модель `Driver.glb` уже содержит скелет, одежду и анимации ходьбы. Её же показывает камера инвентаря. Чтобы собрать модель заново из оригинала, нужны Node.js, npm, curl, Godot и Python 3 с NumPy. При сборке `tools/driver.mjs` вызывает `tools/driver_detail.mjs`, который уточняет форму лица, добавляет складки, воротник и вторую UV-развёртку для материалов одежды. Посадка, ноги и хват руля заданы в `scripts/driver_pose.gd`, логика пересадки и ходьбы в `scripts/driver.gd`.
+Модель `Driver.glb` уже содержит скелет, одежду и анимации ходьбы. Её же показывает камера инвентаря. Для пересборки нужны Node.js, npm, curl, Godot и Python 3 с NumPy. Скрипт `tools/driver.mjs` сохраняет жителей в `Resident.glb`, а затем вызывает `tools/driver_outfit.mjs` для водителя. Тот упрощает сетку головы, подгоняет одежду под скелет и добавляет воротник и манжеты. Шапка крепится к кости головы. Посадка, ноги и хват руля заданы в `scripts/driver_pose.gd`, логика пересадки и ходьбы в `scripts/driver.gd`.
 
 ```sh
-mkdir -p build/driver
+mkdir -p build/driver build/head
 curl -fLsS https://tevy.dev/models/casual-walker/v1/lod0.glb -o build/driver/Man.glb
+curl -fLsS https://grab3d.com/dl/human-head/human-head.glb -o build/head/human-head.glb
+curl -fLsS 'https://mint.gg/free-3d-models/download/man-in-winter-jacket?direct=1' -o build/head/man-in-winter-jacket.glb
 npm install --prefix build/driver --ignore-scripts @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0
 node tools/driver.mjs
 ```

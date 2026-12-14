@@ -5,7 +5,7 @@ extends RefCounted
 const SCALE:=.948
 const HIP:=Vector3(-.351,.668,.303)
 const STAND:=Vector3(-1.37,0.,.476)
-var model:=preload("res://assets/models/Driver.glb").instantiate() as Node3D
+var model: Node3D
 var bones: Skeleton3D
 var player: AnimationPlayer
 var indices: Dictionary={}
@@ -22,6 +22,8 @@ func setup(vehicle) -> void:
 	setup_model(vehicle,true)
 
 func setup_model(parent: Node,is_driver:=false) -> void:
+	var scene:=preload("res://assets/models/Driver.glb") if is_driver else preload("res://assets/models/Resident.glb")
+	model=scene.instantiate()
 	parent.add_child(model)
 	bones=model.find_children("*","Skeleton3D",true,false)[0]
 	player=model.find_children("*","AnimationPlayer",true,false)[0]
@@ -33,15 +35,27 @@ func setup_model(parent: Node,is_driver:=false) -> void:
 		mesh.layers=4|8 if is_driver else 4
 		mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		var mat:=mesh.mesh.surface_get_material(0) as StandardMaterial3D
-		if mat.albedo_texture:
+		if not is_driver and mat.albedo_texture:
 			var clothes:=ShaderMaterial.new()
 			clothes.shader=preload("res://shaders/driver.gdshader")
 			clothes.set_shader_parameter("colour",mat.albedo_texture)
 			clothes.set_shader_parameter("normal_map",mat.normal_texture)
-			if is_driver:
-				clothes.set_shader_parameter("driver",true)
-				clothes.set_shader_parameter("jumper",Vector3(2.78,2.54,1.98))
 			mesh.material_override=clothes
+		elif mat.resource_name in ["Outfit","Trim"]:
+			var outfit:=ShaderMaterial.new()
+			outfit.shader=preload("res://shaders/outfit.gdshader")
+			outfit.set_shader_parameter("colour",mat.albedo_texture)
+			outfit.set_shader_parameter("normal_map",mat.normal_texture)
+			outfit.set_shader_parameter("trim",mat.resource_name=="Trim")
+			mesh.material_override=outfit
+		elif mat.resource_name in ["Face","Hands"]:
+			if mat.resource_name=="Face":mesh.lod_bias=8.
+			var skin:=mat.duplicate() as StandardMaterial3D
+			skin.albedo_color=Color("dfd5d0") if mat.resource_name=="Face" else Color("fff7f2")
+			skin.roughness=.91
+			skin.metallic=0.
+			skin.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			mesh.material_override=skin
 		elif is_driver and mat.resource_name=="Шерсть":
 			var cap:=ShaderMaterial.new()
 			cap.shader=preload("res://shaders/knit.gdshader")
