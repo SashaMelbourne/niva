@@ -38,6 +38,8 @@ func _ready() -> void:
 	foley["open"]=track("open",-18.,false)
 	foley["close"]=track("close",-13.,false)
 	foley["step"]=track("step",-20.,false)
+	foley["dig"]=track("step",-14.,false)
+	foley["rustle"]=track("step",-23.,false)
 	foley["splash"]=track("splash",-18.,false)
 	birds=track("crow",-32.,false)
 	yard=track("yard",-29.,false)
@@ -45,9 +47,14 @@ func _ready() -> void:
 func play_action(event: String) -> void:
 	var player:=foley[event] as AudioStreamPlayer
 	player.pitch_scale=rng.randf_range(.89,1.14) if event in ["step","splash"] else rng.randf_range(.96,1.03)
+	if event=="dig":player.pitch_scale=.64
+	if event=="rustle":player.pitch_scale=1.35
 	player.play()
 
-func mix_car(car,delta: float) -> void:
+func mix_car(car,delta: float,indoors:=false) -> void:
+	wind.volume_db=move_toward(wind.volume_db,-42. if indoors else -24.,delta*28.)
+	yard.volume_db=-42. if indoors else -29.
+	birds.volume_db=-45. if indoors else -32.
 	var v:=absf(car.speed)
 	if car.damage.sound_hit>0.:
 		impact.volume_linear=.66*car.damage.sound_hit

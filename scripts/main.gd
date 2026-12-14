@@ -31,6 +31,7 @@ var travel := 0.
 var peak := 0.
 var reset_target:=Vector3.ZERO
 var overlay
+var inventory_menu:=preload("res://scripts/inventory_menu.gd").new()
 var audio
 var vehicle_probe: ReflectionProbe
 var paint_view: SubViewport
@@ -55,11 +56,13 @@ func _ready() -> void:
 	land.setup(mirror.get_texture())
 	add_child(village)
 	village.build(land)
-	village.material.set_shader_parameter("wheel_marks",land.traces.atlas)
 	add_child(car)
 	car.setup(land)
 	add_child(driver)
 	driver.setup(car,land)
+	driver.home=village.home
+	driver.garden=village.garden
+	village.garden.setup(driver)
 	add_child(animals)
 	animals.setup(land,car,village,driver)
 	driver.pet.animals=animals
@@ -112,12 +115,14 @@ func _animal_view(x: float,z: float,span: float) -> void:
 	photo_center=Vector3(x,land.at(x,z)+.45,z)
 
 func _apps() -> void:
+	add_child(inventory_menu)
 	if not headless:
 		audio=preload("res://scripts/audio.gd").new()
 		add_child(audio)
 		overlay=preload("res://scripts/dash.gd").new()
 		add_child(overlay)
 		overlay.driver=driver
+		inventory_menu.visibility_changed.connect(func():overlay.canvas.visible=not inventory_menu.visible)
 		driver.hint.connect(overlay.flash)
 		driver.sound.connect(audio.play_action)
 		overlay.visible=not captures and not args.has("--clean")
@@ -268,7 +273,7 @@ func _follow(dt: float) -> void:
 			land.ground.set_shader_parameter("shoe_left",driver.rig.shoe_contact("_L"))
 			land.ground.set_shader_parameter("shoe_right",driver.rig.shoe_contact("_R"))
 			land.ground.set_shader_parameter("crouch",driver.pet.bend)
-		for mat in [land.ground,village.material]:
+		for mat in [land.ground,village.forest.foliage]:
 			mat.set_shader_parameter("mark_center",Vector2(land.traces.focus))
 		var eye:=pos+Vector3.UP*.74
 		# Box projection follows the vehicle within each radiance map. Limit
@@ -282,11 +287,25 @@ func _follow(dt: float) -> void:
 		land.ground.set_shader_parameter("body_to_local",pose.affine_inverse())
 	var goal:=pos+car.linear_velocity.limit_length(12.)*.14*clampf(zoom/15.,.19,1.)
 	if driver.state!=driver.DRIVING:goal=driver.focus()
+	if village.garden.target:
+		goal=goal.lerp(village.garden.target.position+Vector3.UP*.43,.46)
+	if village.home.inside:
+		var middle:=village.home.position+Vector3(.0,.82,.685)
+		goal=goal.lerp(middle,.78*smoothstep(4.,10.,zoom))
+	if driver.on_foot() and not driver.pet.target and zoom<6.:
+		# Keep the upper sash in frame on a close walk up to the window.
+		for room in village.rooms:
+			var offset: Vector3=goal-room.position
+			var distance:=Vector2(offset.x,offset.z).length()
+			if offset.x>0. and distance<2.8:
+				goal.y+=.49*(1.-smoothstep(1.13,2.8,distance))*(1.-smoothstep(3.75,6.,zoom))
+				break
 	if goal.distance_to(focal)>8.:focal=goal
 	focal=focal.lerp(goal,1.-exp(-dt*11.))
 	if photo_center.is_finite():focal=photo_center
 	if args.has("--fixed-pool-view"):focal=Vector3(-1.45,.65,6.42)
-	var span:=zoom
+	var span:=minf(zoom,10.) if village.home.inside else zoom
+	if village.garden.target:span=minf(span,4.73)
 	if driver.pet.target:
 		var close:=3.3 if driver.pet.target.kind==animals.DOG else 2.85
 		span=lerpf(zoom,minf(zoom,close),smoothstep(.0,.89,driver.pet.bend))
@@ -307,8 +326,7 @@ func _follow(dt: float) -> void:
 	target.y=2.*plane_y-focal.y
 	lake_cam.look_at(target,Vector3.UP)
 	land.reflect_at(plane_y,2.*cos(pitch)/cam.size)
-	village.material.set_shader_parameter("focus",goal)
-	village.wire.set_shader_parameter("focus",goal)
+	village.set_focus(goal,focal,axis)
 
 func _inspect_car(held: bool) -> void:
 	var stationary:=car.linear_velocity.length()<.28 and absf(car.drive)<.025
@@ -340,9 +358,15 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMagnifyGesture:zoom=clampf(zoom/e.factor,3.75,39.)
 	if not (e is InputEventKey and e.pressed and not e.echo):return
 	match e.physical_keycode:
+		KEY_TAB:
+			_inspect_car(false)
+			inventory_menu.open(driver.inventory,driver.at_car())
 		KEY_E:
 			_inspect_car(false)
 			driver.action=true
+		KEY_1,KEY_2,KEY_3:
+			var garden:=village.garden
+			if garden.nearby and not garden.target: garden.crop=e.physical_keycode-KEY_1
 		KEY_F1:
 			if overlay:
 				overlay.visible=true
@@ -383,7 +407,7 @@ func _process(dt: float) -> void:
 			if audio:audio.silence()
 	_follow(dt)
 	if overlay:overlay.update_dash(car,elapsed)
-	if audio and not muted_for_exit:audio.mix_car(car,dt)
+	if audio and not muted_for_exit:audio.mix_car(car,dt,village.home.inside)
 	if muted_for_exit:animals.silence()
 	if single!="":
 		if tick==45: _shot(single)

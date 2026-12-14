@@ -19,7 +19,10 @@ var boarding_root:=Vector3.ZERO
 
 func setup(vehicle) -> void:
 	car=vehicle
-	car.add_child(model)
+	setup_model(vehicle,true)
+
+func setup_model(parent: Node,is_driver:=false) -> void:
+	parent.add_child(model)
 	bones=model.find_children("*","Skeleton3D",true,false)[0]
 	player=model.find_children("*","AnimationPlayer",true,false)[0]
 	for clip in ["idle","walk"]:
@@ -35,7 +38,14 @@ func setup(vehicle) -> void:
 			clothes.shader=preload("res://shaders/driver.gdshader")
 			clothes.set_shader_parameter("colour",mat.albedo_texture)
 			clothes.set_shader_parameter("normal_map",mat.normal_texture)
+			if is_driver:
+				clothes.set_shader_parameter("driver",true)
+				clothes.set_shader_parameter("jumper",Vector3(2.78,2.54,1.98))
 			mesh.material_override=clothes
+		elif is_driver and mat.resource_name=="Шерсть":
+			var cap:=ShaderMaterial.new()
+			cap.shader=preload("res://shaders/knit.gdshader")
+			mesh.material_override=cap
 	# Advance with the body in physics time so shoe contacts and sounds agree.
 	player.callback_mode_process=AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	player.play("idle")

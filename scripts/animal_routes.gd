@@ -29,13 +29,6 @@ func build(village) -> void:
 		var facing:= -float(lot[2])
 		places.append(p+Vector2(facing*6.66,3.04))
 		places.append(p+Vector2(facing*9.96,6.18))
-		# Decorative steps, open gate leaf and firewood have no car collider.
-		_block(Rect2(p+Vector2(facing*4.68,4.59)-Vector2(.6,.81),Vector2(1.2,1.62)))
-		if lot[3]!=5:
-			_block(Rect2(p+Vector2(facing*7.9,5.91)-Vector2(.95,.5),Vector2(1.9,1.)))
-			_block(Rect2(p+Vector2(-7.3*facing,2.52)-Vector2(.74,1.6),Vector2(1.48,3.2)))
-	_block(Rect2(-7.6,-3.69,1.45,1.44))
-	_block(Rect2(-5.6,-5.58,.6,.62))
 	_block(Rect2(-5.42,22.89,.2,.2))
 	places.append_array([Vector2(-5.,26.),Vector2(51.,-55.),Vector2(81.,-71.),
 		Vector2(33.,-23.),Vector2(72.,-17.),Vector2(-3.,-101.)])

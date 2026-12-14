@@ -1,6 +1,8 @@
 # Материалы и звук
 
-Водитель основан на модели [Casual Walker v1, tevy.dev](https://tevy.dev/models/casual-walker) под [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Использованы сетка, текстуры и скелет. Для игры добавлены вязаная шапка, материал одежды, движения в салоне, выход и посадка.
+Изображения предметов в инвентаре созданы с помощью ImageGen. Атлас находится в `assets/inventory/items.png`, описание для генерации — в `tools/inventory-art.md`.
+
+Водитель и жители домов созданы на основе модели [Casual Walker v1, tevy.dev](https://tevy.dev/models/casual-walker) под [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Использованы сетка, текстуры и скелет. Для игры добавлены вязаная шапка, материалы одежды, движения в салоне и у окна, выход и посадка.
 
 В ходьбе и стойке водителя использованы фрагменты записей `Neutral_FW` и `Neutral_ID` из [100STYLE Dataset](https://zenodo.org/records/8127870) (Ian Mason, Sebastian Starke, Taku Komura), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Движения перенесены на другой скелет и зациклены. Скорректированы длина шага, опора стоп, наклон головы, сгиб локтей и траектории кистей. Движение пальцев добавлено для игры.
 
@@ -21,6 +23,22 @@
 | [Brown Goat Kid](https://mint.gg/free-3d-models/brown-goat-kid) | `Kid.glb` |
 | [Boer Goat](https://mint.gg/free-3d-models/boer-goat) | `Boer.glb` |
 | [Farm Goose](https://mint.gg/free-3d-models/farm-goose) | `Gander.glb` |
+
+## Фотографии для моделирования деревни
+
+Пропорции фасадов, палисадники и хозяйственные постройки изучались по фотографиям. В игру вошли собственные модели. Сами снимки в комплект игры не входят.
+
+- Окраска и форма крыш основаны на фотографиях [дома в Коробове](https://tver.cian.ru/sale/suburban/286857426/) и [красного дома с мезонином](https://t-j.ru/domikipechka/).
+- Для старых срубов и наличников использованы виды [Ненорова](https://pikabu.ru/story/derevenskiy_tlen_pryamikom_iz_tverskoy_oblasti_9603396) и [заброшенного дома в Тверской области](https://commons.wikimedia.org/wiki/File:Russia,_Tver_region._Abandoned_village_in_the._07.jpg).
+- Штакетник, теплицы и дворы сделаны по мотивам [деревенского палисадника](https://russiainphoto.ru/photos/278388/), [огорода в Вологодской области](https://youla.ru/vologda/nedvijimost/prodaja-doma/dom-48-m2-65a6891667f159cd6405c3d4), [дворов в Денежкине](https://uraloved.ru/denezhkino) и [поленницы у дома](https://russianlife.com/the-russia-file/first-love/).
+
+## Родительский дом
+
+На божнице стоят [Владимирская икона Божией Матери](https://commons.wikimedia.org/wiki/File:Vladimirskaya_ikona.jpg) XII века и [Спас Вседержитель](https://commons.wikimedia.org/wiki/File:Christ_Pantocrator_icon.jpg) XIX века. Репродукции взяты из Wikimedia Commons, на страницах файлов указано общественное достояние. В проекте они сохранены в `assets/home`.
+
+Стопка книг, чашки и кроссворд на кухне появились по мотивам [репортажа Кирилла Поверинова о старом деревенском доме под Ярославлем](https://76.ru/text/gorod/2024/11/17/74327024/).
+
+## Движок и текстуры
 
 Игра использует [Godot Engine](https://godotengine.org/license/). При упаковке рядом с игрой размещается файл Godot-LICENSE.txt с текстом лицензии и сведениями о библиотеках.
 

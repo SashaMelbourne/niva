@@ -5,6 +5,7 @@ var st: SurfaceTool
 var grove: Dictionary={}
 
 var kit
+var foliage:=ShaderMaterial.new()
 var land
 
 func branch(a: Vector3,b: Vector3,r: float,end: float,sides: int) -> void:
@@ -78,6 +79,9 @@ func add_tree(x: float,z: float,sz: float,birch: bool) -> void:
 
 func plant(builder,terrain) -> void:
 	kit=builder
+	foliage.shader=preload("res://shaders/vegetation.gdshader")
+	foliage.set_shader_parameter("concrete_tex",kit.material.get_shader_parameter("concrete_tex"))
+	foliage.set_shader_parameter("wheel_marks",terrain.traces.atlas)
 	land=terrain
 	rng.seed=341
 	var species: Array=[tree(),tree(),tree(),tree()]
@@ -94,7 +98,7 @@ func plant(builder,terrain) -> void:
 		if Vector2((x-56.)/25.,(z+72.)/17.).length()<1. or land.surface(x,z).x>.01:continue
 		add_tree(x,z,rng.randf_range(.64,1.54),rng.randf()<.62)
 	for key in grove:
-		kit.batch(species[key.z],grove[key])
+		kit.batch(species[key.z],grove[key]).material_override=foliage
 	var weeds:=grass()
 	for cx in range(-9,9):
 		for cz in range(-9,9):
@@ -103,11 +107,13 @@ func plant(builder,terrain) -> void:
 				var x: float=(cx+rng.randf())*24.
 				var z: float=(cz+rng.randf())*24.
 				if land.surface(x,z).x>.15:continue
+				var yard: Color=land.yard.get_pixel(int((x+220.)*land.WIDTH/440.),int((z+220.)*land.WIDTH/440.))
+				if yard.r>.37 or yard.g>.63:continue
 				var sy:=rng.randf_range(.61,1.66)*(.9+.49*cos(z*.74)*sin(x*.38))
 				var pos:=Vector3(x,land.at(x,z),z)
 				if pos.y< -1.27: continue
 				var tint:=Color(["918263","86724e","756c47","716c4a","968461"][rng.randi()%5]).srgb_to_linear()
 				var tr:=Transform3D(Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3(1.,sy,1.)),pos)
 				entries.append([tr,tint,9])
-			kit.batch(weeds,entries,true)
+			kit.batch(weeds,entries,true).material_override=foliage
 	grove.clear()

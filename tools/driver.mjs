@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {detailDriver} from './driver_detail.mjs';
 const resolve = createRequire(process.cwd() + '/build/driver/package.json');
 const {NodeIO} = resolve('@gltf-transform/core');
 const {ALL_EXTENSIONS} = resolve('@gltf-transform/extensions');
@@ -26,6 +27,7 @@ textures.forEach((tex,i)=>{
 for (const ext of document.getRoot().listExtensionsUsed()) {
     if (['EXT_meshopt_compression','KHR_texture_basisu'].includes(ext.extensionName)) ext.dispose();
 }
+detailDriver(document);
 // A ribbed watch cap. Coordinates are relative to the head joint in metres.
 const pos=[], norm=[], faces=[];
 const rows=[[.081,.054],[.093,.055],[.098,.06],[.099,.071],[.098,.105],

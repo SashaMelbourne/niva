@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/traces.gdshaderinc"
+uniform sampler2D yard : filter_linear,repeat_disable;
 uniform sampler2D altitude : filter_linear,repeat_disable;
 uniform sampler2D tracks : filter_linear_mipmap,repeat_disable;
 uniform sampler2D grass : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
@@ -123,6 +124,8 @@ void fragment() {
 	vec2 jitter=vec2(grit-.5,noise(p*6.2)-.5);
 	vec4 s=texture(tracks,(p+jitter*.17)/440.+.5);
 	float road=smoothstep(.03,.93,s.r+(grit-.5)*.24);
+	vec2 worn=textureLod(yard,(p+jitter*.33)/440.+.5,.0).rg;
+	road=max(road,worn.r*(.81+.19*mid));
 	float rut=s.g*road;
 	float mire=max(s.b,rut*.77);
 	// Sample standing water in world space at a fixed mip level. Neither
@@ -145,7 +148,7 @@ void fragment() {
 	vec3 soil=mix(dry,clay,.33+.63*mire);
 	soil*=1.-rut*.29-s.b*.16;
 	vec3 albedo=mix(turf,soil,road);
-	albedo*=.74+.28*mid+.15*grit;
+	albedo*=(.74+.28*mid+.15*grit)*(1.-.53*worn.g);
 	float damp=clamp(s.b*.8+rut*.4+mid*.17,0.,1.);
 	vec3 detail=mix(texture(grass_n,g).xyz,mix(texture(gravel_n,d).xyz,texture(mud_n,f).xyz,mire),road);
 	// The contact map carries tyre imprints, transferred clay, rut depth
@@ -220,7 +223,7 @@ void fragment() {
 		EMISSION*=mix(1.,shadow,.54);
 		contact*=shadow;
 	}
-	AO=(1.-.22*rut)*contact*(1.-.29*shoe.x*(1.-pool));
+	AO=(1.-.22*rut)*contact*(1.-.69*worn.g)*(1.-.29*shoe.x*(1.-pool));
 	AO_LIGHT_AFFECT=.26;
 
 }

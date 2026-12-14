@@ -6,6 +6,8 @@ var masks: PackedByteArray
 var lots: Array
 var ground := ShaderMaterial.new()
 var water := ShaderMaterial.new()
+# Red is foot traffic, green is shelter at the base of walls and hedges.
+var yard:=Image.create_empty(WIDTH,WIDTH,false,Image.FORMAT_RG8)
 var traces := preload("res://scripts/tracks.gd").new()
 
 var foot_waves:=PackedVector4Array()
@@ -45,6 +47,18 @@ func at(x: float, z: float) -> float:
 func surface(x: float,z: float) -> Vector3:
 	var i := clampi(int((z+220)*WIDTH/440),0,WIDTH-1)*WIDTH+clampi(int((x+220)*WIDTH/440),0,WIDTH-1)
 	return Vector3(masks[i*4],masks[i*4+2],masks[i*4+3])/255.
+
+func yard_patch(pos: Vector3,extent: Vector2,traffic: float,shade: float) -> void:
+	var scale:=WIDTH/440.
+	var center:=(Vector2(pos.x,pos.z)+Vector2.ONE*220.)*scale
+	var reach:=Vector2i(((extent+Vector2.ONE)*scale).ceil())
+	for x in range(int(center.x)-reach.x,int(center.x)+reach.x+1):
+		for z in range(int(center.y)-reach.y,int(center.y)+reach.y+1):
+			var q:=(Vector2(x+.5,z+.5)-center).abs()/scale-extent
+			var weight:=1.-smoothstep(-.16,.54,q.max(Vector2.ZERO).length()+minf(maxf(q.x,q.y),0.))
+			if weight>.001:
+				var c:=yard.get_pixel(x,z)
+				yard.set_pixel(x,z,Color(maxf(c.r,weight*traffic),maxf(c.g,weight*shade),0.))
 
 func setup(mirror: Texture2D) -> void:
 	var file := FileAccess.open("res://assets/land.bin",FileAccess.READ)

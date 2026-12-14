@@ -4,6 +4,8 @@ enum { DRIVING, LEAVING, WALKING, APPROACHING, BOARDING }
 const DURATION:=2.04
 var rig:=preload("res://scripts/driver_pose.gd").new()
 var pet:=preload("res://scripts/petting.gd").new()
+var inventory:=preload("res://scripts/inventory.gd").new()
+var luggage:=preload("res://scripts/luggage.gd").new()
 var state:=DRIVING
 var action:=false
 var progress:=0.
@@ -11,6 +13,8 @@ var door_ground:=0.
 var approach_time:=0.
 var car
 var land
+var home
+var garden
 var capsule:=CapsuleShape3D.new()
 var probe:=PhysicsShapeQueryParameters3D.new()
 signal hint(message: String)
@@ -33,6 +37,8 @@ func setup(vehicle,terrain) -> void:
 	probe.shape=capsule
 	rig.setup(car)
 	rig.pose(0.,0.,0.)
+	luggage.attach(rig.bones,inventory)
+	luggage.visible=false
 
 func on_foot() -> bool:
 	return state==WALKING or state==APPROACHING
@@ -51,6 +57,9 @@ func focus() -> Vector3:
 func near_door() -> bool:
 	var local: Vector3=car.to_local(position)
 	return local.x< -1. and Vector2(local.x+.79,local.z-.21).length()<1.74 and absf(local.y+.63)<.7
+
+func at_car() -> bool:
+	return state==DRIVING or (state==WALKING and not home.inside and near_door())
 
 func _landing() -> Vector3:
 	var p: Vector3=car.to_global(rig.STAND-Vector3.UP*car.LIFT)
@@ -92,11 +101,20 @@ func _interact() -> void:
 		state=LEAVING
 		sound.emit("open")
 	elif state==WALKING:
+		if garden.nearby:
+			garden.start(self)
+			return
+		if home.near:
+			home.cross_door(self)
+			return
+		if home.inside:
+			hint.emit("Выход через сени, у половика")
+			return
 		if pet.target or pet.nearby:
 			pet.interact(self)
 			return
 		if not near_door():
-			hint.emit("Подойди к двери Нивы, собаке или коту")
+			hint.emit("Подойди к Ниве, крыльцу дома № 7, грядке или питомцу")
 			return
 		if not _clearance():
 			hint.emit("Проход к двери перекрыт")
@@ -105,7 +123,15 @@ func _interact() -> void:
 		state=APPROACHING
 
 func _physics_process(dt: float) -> void:
-	if state==WALKING and not pet.target:pet.scan(self)
+	if garden.target:
+		action=false
+		garden.advance(self,dt)
+		return
+	if state==WALKING and not pet.target:
+		home.scan(self)
+		garden.scan(self)
+		if home.inside or home.near or garden.nearby:pet.nearby=null
+		else:pet.scan(self)
 	if action:
 		action=false
 		_interact()
@@ -124,6 +150,7 @@ func _physics_process(dt: float) -> void:
 	rig.pose(progress,door_ground,dt)
 	if progress>=1.:
 		state=WALKING
+		luggage.visible=true
 		velocity=Vector3.ZERO
 		position=_landing()
 		rotation.y=car.rotation.y-PI*.5
@@ -142,6 +169,7 @@ func _walk(dt: float) -> void:
 		approach_time+=dt
 		if delta.length()<.05:
 			state=BOARDING
+			luggage.visible=false
 			rig.approach_yaw=rotation.y-car.rotation.y
 			velocity=Vector3.ZERO
 			sound.emit("open")
@@ -166,7 +194,7 @@ func _move(direction: Vector3,speed: float,dt: float) -> void:
 	velocity.x=move_toward(velocity.x,want.x,dt*11.)
 	velocity.z=move_toward(velocity.z,want.z,dt*11.)
 	# Slide around a pet rather than passing through it on the last step.
-	if not pet.target:
+	if not home.inside and not pet.target:
 		for a in pet.animals.pets:
 			var away:=Vector2(position.x,position.z)-Vector2(a.pos)
 			var radius: float=.31+a.radius*.45
@@ -179,4 +207,4 @@ func _move(direction: Vector3,speed: float,dt: float) -> void:
 	move_and_slide()
 	var footfall:=rig.walk(self,dt)
 	if footfall and is_on_floor() and velocity.slide(Vector3.UP).length()>.5:
-		sound.emit("splash" if rig.print_step(land) else "step")
+		sound.emit("splash" if not home.inside and rig.print_step(land) else "step")

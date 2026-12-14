@@ -1,15 +1,16 @@
 extends "res://scripts/kit.gd"
 
-const WALL := ["827862","69837c","899094","9d8257","5e797a","a5a08c"]
-const TRIM := ["849b98","cadaaf","dae2d5","a7c6ba","cfbea1","b9d1c5"]
-const ROOF := ["737473","754c3b","606562","6a7579","754831","4d635c"]
 var land
 var rng:=RandomNumberGenerator.new()
 var p:=Vector3.ZERO
 var side:=1.
 var lots: Array
+var rooms: Array[Node3D]=[]
+var signs: Array[Label3D]=[]
 var smoke_mat:=ShaderMaterial.new()
 var forest
+var garden:=preload("res://scripts/garden.gd").new()
+var home:=preload("res://scripts/home.gd").new()
 
 func build(terrain) -> void:
 	land=terrain
@@ -17,11 +18,23 @@ func build(terrain) -> void:
 	rng.seed=16021988
 	setup()
 	smoke_mat.shader=preload("res://shaders/smoke.gdshader")
-	for lot in lots:
-		p=Vector3(lot[0],land.at(lot[0],lot[1]),lot[1])
-		side=-float(lot[2])
-		house(int(lot[3]))
+	for i in lots.size():
+		var house:=preload("res://scripts/houses.gd").new(self,i)
+		var first:=get_child_count()
+		house.build()
+		if i==0:
+			# Separate only the shell. Its colliders remain in the village body.
+			flush()
+			var exterior:=get_children().slice(first)
+			add_child(home.shell)
+			for part in exterior:part.reparent(home.shell,false)
+			add_child(home)
+			home.build(house.origin)
+			add_child(garden)
+		if i<10:preload("res://scripts/fences.gd").new(self,i).build()
+		preload("res://scripts/yards.gd").new(self,i).build(house)
 		flush()
+	land.ground.set_shader_parameter("yard",ImageTexture.create_from_image(land.yard))
 	wires()
 	stop()
 	pond()
@@ -31,127 +44,6 @@ func build(terrain) -> void:
 
 func b(x: float,y: float,z: float,dx: float,dy: float,dz: float,col: String,kind:=0,rot:=Vector3.ZERO,solid:=false) -> void:
 	box(p+Vector3(x*side,y,z),Vector3(dx,dy,dz),col,kind,rot,solid)
-
-func house(style: int) -> void:
-	var wall: String=WALL[style]
-	var trim: String=TRIM[style]
-	var roof: String=ROOF[style]
-	var shop:=style==5
-	b(0,.15,0,9,.72,7.36,"868179",3,Vector3.ZERO,true)
-	b(0,1.96,0,8.94,3.04,7.27,wall,1,Vector3.ZERO,true)
-	for j in 17:
-		b(0,3.52+j*.132,0,8.94,.137,7.24-j*.414,wall,1)
-	for i in [-1,1]:
-		b(0,4.522,i*2.013,10.05,.146,4.94,roof,2,Vector3(i*.561,0,0))
-		b(0,3.22,i*4.097,10.02,.16,.12,"595448",1)
-		b(0,3.35,i*3.65,9.21,.19,.12,trim)
-		for s in [-1,1]:
-			b(s*4.48,1.932,i*3.612,.184,3.123,.164,trim)
-			b(s*5,4.486,i*2.013,.105,.174,4.98,trim,1,Vector3(i*.561,0,0))
-		for j in 11:
-			b(j*.972-4.85,4.621,i*2.013,.033,.026,4.87,"6a6661",0,Vector3(i*.561,0,0))
-	b(0,5.888,0,10.26,.15,.23,"565852")
-	b(-1.81,5.61,1.04,.64,2.184,.522,"864f39",3)
-	for j in 8:
-		b(-1.81,5.64+j*.142,1.04,.657,.023,.541,"ab9783")
-	b(-1.81,6.771,1.04,.795,.166,.681,"554d43",3)
-	if style!=0:
-		smoke(p+Vector3(-1.81*side,6.87,1.04))
-	b(4.5,4.462,0,.088,.876,.744,trim)
-	b(4.55,4.466,0,.07,.724,.617,"252b2b",6)
-	b(4.596,4.46,0,.071,.752,.051,trim)
-	for j in 3:
-		var z: float=-2.31+j*2.31
-		var lit: bool=style!=0 and (j==1 or shop)
-		frame(z,trim,lit,style==0 and j==2)
-		for s in [-1,1]:
-			var x: float=j*2.69-2.67
-			b(x,1.964,s*3.665,1.367,1.832,.085,trim)
-			b(x,1.967,s*3.728,1.12,1.574,.052,"d79a5a" if lit else "2c393b",5 if lit else 6)
-			b(x,1.972,s*3.777,.064,1.643,.05,trim)
-			b(x,2.232,s*3.777,1.238,.077,.05,trim)
-			b(x,1.047,s*3.77,1.487,.105,.222,trim)
-	# Side porch and steps, weathered planks, door and latch
-	b(2.31,1.524,4.561,3.47,2.71,1.95,wall,1,Vector3.ZERO,true)
-	b(2.32,3.038,4.614,3.905,.171,2.51,roof,2,Vector3(.142,0,0))
-	b(4.082,1.502,4.616,.091,2.29,1.17,"37332b")
-	b(4.14,1.472,4.616,.082,2.093,1.03,trim,1)
-	b(4.21,1.396,4.936,.121,.046,.183,"362f24")
-	for j in 3: b(4.305+j*.328,.156-j*.073,4.595,.398,.49-j*.123,1.578,"716250",1)
-	if shop:
-		b(4.67,3.345,0,.22,.899,6.08,"424f45")
-		letter(p+Vector3(4.801*side,3.362,0),"ПРОДУКТЫ",side*PI/2,.012)
-	else:
-		b(4.646,2.573,3.329,.078,.405,.586,"1d3946")
-		letter(p+Vector3(4.69*side,2.573,3.329),str(7+lots.map(func(l):return float(l[1])).find(p.z)*2),side*PI/2,.006)
-		fence(-9.45,1.08)
-		fence(5.5,9.45)
-		# Loose gate standing at an angle
-		for i in 11:
-			b(8.7-i*.164,.648,5.49+i*.084,.085,1.323,.148,wall,1,Vector3(0,side*.457,0))
-		for s in [-1,1]:
-			b(-4.83,.56,s*9.39,26.67,.156,.121,"6b5945",1)
-			b(-4.83,.96,s*9.39,26.67,.154,.121,"655445",1)
-			for j in 12:
-				b(8.4-j*2.37,.587,s*9.39,.141,1.597,.155,"695741",1)
-			collider(p+Vector3(-4.83*side,.61,s*9.39),Vector3(26.77,1.246,.18))
-		# Shed and woodshed
-		b(-10.49,1.045,-3.53,6.06,2.574,4.231,"665844",1,Vector3.ZERO,true)
-		b(-10.49,2.427,-3.53,6.57,.108,4.943,"63564a",2,Vector3(.17,0,0))
-		for j in 5:
-			for k in range(10-j):
-				var t:=p+Vector3(side*(-7.9+j*.145),.22+j*.241,1.26+k*.28)
-				rod(t,t+Vector3(.722*side,0,0),.134,"866c48",7)
-	if style==0:
-		for j in 4:
-			b(6.11,.26,-3.02,1.29,.168,.132,"6d6251",1,Vector3(0,j*.84,0))
-		for j in 6:
-			b(6.2,.057,1.89+j*.354,1.37,.09,.248,"7d6a53",1,Vector3(0,rng.randf_range(-.034,.046),0))
-		# A dark, boarded window is the landmark on the way home
-		b(7.7,.74,-5.27,.48,1.436,.534,"594233",2)
-		b(7.7,1.462,-5.27,.54,.037,.58,"393c36")
-
-func frame(z: float,trim: String,lit: bool,boarded: bool) -> void:
-	b(4.515,1.962,z,.139,1.863,1.434,"443f35")
-	b(4.6,1.971,z,.076,1.691,1.281,trim)
-	b(4.65,1.971,z,.03,1.498,1.095,"d29c5d" if lit else "243137",5 if lit else 6)
-	for s in [-1,1]:
-		b(4.683,1.957,z+s*.692,.112,1.944,.112,trim)
-		b(4.686,1.921,z+s*.232,.061,1.432,.044,trim)
-		b(4.704,2.976,z+s*.357,.135,.087,.804,trim,0,Vector3(s*.183,0,0))
-		b(4.691,1.067,z+s*.69,.086,.293,.123,trim)
-	b(4.68,2.263,z,.077,.054,1.237,trim)
-	b(4.71,2.86,z,.209,.132,1.657,trim)
-	b(4.73,1.062,z,.317,.123,1.647,trim)
-	if lit:
-		var spill:=OmniLight3D.new()
-		spill.position=p+Vector3(5.06*side,1.98,z)
-		spill.light_color=Color("ffb16d")
-		spill.light_energy=1.35
-		spill.omni_range=3.85
-		spill.light_specular=.36
-		spill.distance_fade_enabled=true
-		spill.distance_fade_begin=65.
-		add_child(spill)
-	if boarded:
-		for j in 2:
-			b(4.816,1.71+j*.41,z,.082,.217,1.786,"796953",1,Vector3(.203-j*.384,0,0))
-
-func fence(start: float,end: float) -> void:
-	var x:=p.x+8.74*side
-	var middle:=(start+end)*.5
-	var y: float=land.at(x,p.z+middle)
-	for i in range(int((end-start)/.164)):
-		var z:=start+i*.164
-		if i==18 and side>0:continue
-		var h:=rng.randf_range(1.19,1.45)
-		var rot:=Vector3(rng.randf_range(-.06,.06),0,.072*sin(z*.729))
-		box(Vector3(x,land.at(x,z+p.z)+h*.43,z+p.z),Vector3(.061,h,.145),["716655","736c5c","786956","675844","767064"][i%5],1,rot)
-	for i in range(1+int((end-start)/2.1)):
-		box(Vector3(x+.06*side,y+.62,p.z+start+i*2.1),Vector3(.164,1.655,.177),"554939",1)
-	for h in [.33,.92]:
-		box(Vector3(x-.06*side,y+h,p.z+middle),Vector3(.103,.118,end-start),"675749",1)
-	collider(Vector3(x,y+.61,p.z+middle),Vector3(.179,1.4,end-start))
 
 func letter(pos: Vector3,title: String,yaw: float,scale_text: float) -> void:
 	var label := Label3D.new()
@@ -164,6 +56,20 @@ func letter(pos: Vector3,title: String,yaw: float,scale_text: float) -> void:
 	label.modulate=Color("f9ecc6")
 	label.shaded=true
 	add_child(label)
+	signs.append(label)
+
+func set_focus(goal: Vector3,focal: Vector3,axis: Vector3) -> void:
+	material.set_shader_parameter("focus",goal)
+	wire.set_shader_parameter("focus",goal)
+	forest.foliage.set_shader_parameter("focus",goal)
+	# Labels and furniture are separate from the batches faded by the shader.
+	for signboard in signs:
+		var r:=signboard.position-goal
+		signboard.visible=r.dot(axis)<=1.65 or r.slide(axis).length_squared()>5.29
+	for room in rooms:
+		var r:=room.position+Vector3.UP*1.45-goal
+		room.visible=r.dot(axis)<=1.65 or r.slide(axis).length_squared()>5.29
+		room.set_nearby(room.visible and room.position.distance_squared_to(focal)<39.*39.)
 
 func wires() -> void:
 	var prev:=Vector3.ZERO

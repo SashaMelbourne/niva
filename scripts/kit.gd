@@ -7,9 +7,9 @@ var box_mesh := BoxMesh.new()
 var tube := CylinderMesh.new()
 var body := StaticBody3D.new()
 
-func setup() -> void:
+func setup(surface: Shader=preload("res://shaders/village.gdshader")) -> void:
 	wire.shader=preload("res://shaders/wires.gdshader")
-	material.shader=preload("res://shaders/village.gdshader")
+	material.shader=surface
 	var tex := {"planks":"weathered_plank_siding","timber_n":"weathered_plank_siding_n","iron":"rusty_corrugated_iron","iron_n":"rusty_corrugated_iron_n","concrete_tex":"dirty_concrete","bark_tex":"bark_brown_01"}
 	for key in tex:
 		material.set_shader_parameter(key,load("res://assets/ground/"+tex[key]+".jpg"))
@@ -45,7 +45,7 @@ func flush() -> void:
 			batch([box_mesh,tube,tube][i],rows[i],false,i==2)
 			rows[i]=[]
 
-func batch(mesh: Mesh, entries: Array, density:=false,is_wire:=false) -> void:
+func batch(mesh: Mesh, entries: Array, density:=false,is_wire:=false) -> MultiMeshInstance3D:
 	var multi:=MultiMesh.new()
 	multi.transform_format=MultiMesh.TRANSFORM_3D
 	multi.use_colors=true
@@ -66,3 +66,4 @@ func batch(mesh: Mesh, entries: Array, density:=false,is_wire:=false) -> void:
 		instance.visibility_range_end=77.
 		instance.visibility_range_end_margin=7.
 	add_child(instance)
+	return instance

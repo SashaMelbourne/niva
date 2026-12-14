@@ -4,7 +4,8 @@ var frame:=0
 var car
 var initial_depth:=0.
 var failed:=false
-const ORIGIN:=Vector3(34.,0.,39.)
+# Keep the approach clear of the back fence and bathhouse at No. 17.
+const ORIGIN:=Vector3(41.,0.,39.)
 
 func _initialize() -> void:
 	game=preload("res://main.tscn").instantiate()

@@ -29,5 +29,6 @@ for (const [name, clip] of Object.entries(clips)) {
     add('hips', 'translation', clip.hips);
     for (const [bone, keys] of Object.entries(clip.rotations)) add(bone, 'rotation', keys);
 }
-await doc.transform(prune({propertyTypes: [PropertyType.ACCESSOR]}));
+// The driver's shader uses TEXCOORD_1 even though no glTF texture uses it.
+await doc.transform(prune({propertyTypes: [PropertyType.ACCESSOR], keepAttributes: true}));
 await io.write(file, doc);
