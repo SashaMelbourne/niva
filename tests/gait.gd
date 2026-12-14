@@ -1,0 +1,56 @@
+# Sample both arms on the imported mesh, including the loop boundary.
+extends SceneTree
+
+var model:=preload("res://assets/models/Driver.glb").instantiate()
+var bones: Skeleton3D
+var player: AnimationPlayer
+var failed:=false
+
+func _initialize() -> void:
+	root.add_child(model)
+	call_deferred("_test")
+
+func point(name: String) -> Vector3:
+	return bones.get_bone_global_pose(bones.find_bone(name)).origin
+
+func check(ok: bool, message: String) -> void:
+	if not ok and not failed:
+		push_error(message)
+		failed=true
+
+func _test() -> void:
+	bones=model.find_children("*","Skeleton3D",true,false)[0]
+	player=model.find_children("*","AnimationPlayer",true,false)[0]
+	for clip in ["idle","walk"]:
+		player.play(clip)
+		var frames:=roundi(player.current_animation_length*30.)
+		for side in ["_L","_R"]:
+			var first:=Vector3.ZERO
+			var prev:=Vector3.ZERO
+			var front:=-INF
+			var rear:=INF
+			var opposite:=0.
+			for i in range(frames+1):
+				player.seek(i/30.,true)
+				var hand:=point("hand"+side)
+				var wrist:=hand-point("hips")
+				var elbow:=point("forearm"+side)
+				var bend:=(elbow-point("upperarm"+side)).angle_to(hand-elbow)
+				check(absf(wrist.x)<.32 and wrist.y<.03,"Wrist too high or far from hip")
+				check(bend>.09 and bend<.98,"Elbow locked or folded")
+				var knuckle:=point("index_01"+side)
+				var middle:=point("index_02"+side)
+				var fingertip:=point("index_03"+side)
+				check((middle-knuckle).angle_to(fingertip-middle)>.38,"Fingers straight")
+				if i==0:first=hand
+				else:check(hand.distance_to(prev)<.05,"Hand jumped between frames")
+				prev=hand
+				front=maxf(front,wrist.z)
+				rear=minf(rear,wrist.z)
+				opposite+=wrist.z*(point("foot"+side)-point("hips")).z
+			check(first.distance_to(prev)<.003,"Open loop")
+			if clip=="walk":
+				check(front-rear>.16 and opposite<0.,"Arm swing out of phase")
+			else:check(front-rear<.08,"Hands swinging while standing")
+	print("GAIT ","FAIL" if failed else "PASS")
+	quit(1 if failed else 0)
