@@ -28,6 +28,8 @@ godot --headless --path . --fixed-fps 30 --quit-after 365 --script tests/driver.
 grep -q 'DRIVER PASS' build/driver-test.log
 godot --headless --path . --fixed-fps 30 --quit-after 230 --script tests/inventory.gd -- --guest-garden | tee build/inventory-test.log
 grep -q 'INVENTORY PASS' build/inventory-test.log
+godot --headless --path . --fixed-fps 30 --quit-after 950 --script tests/shop.gd -- --guest-garden | tee build/shop-test.log
+grep -q 'SHOP PASS' build/shop-test.log
 godot --headless --path . --fixed-fps 30 --quit-after 829 --script tests/pets.gd -- --clean | tee build/pets-test.log
 grep -q 'PETS PASS' build/pets-test.log
 godot --headless --path . --fixed-fps 60 --quit-after 520 -- --test | tee build/test.log

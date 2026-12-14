@@ -31,6 +31,8 @@ var travel := 0.
 var peak := 0.
 var reset_target:=Vector3.ZERO
 var overlay
+const Trade=preload("res://scripts/trade.gd")
+var trade_menu:=preload("res://scripts/trade_menu.gd").new()
 var inventory_menu:=preload("res://scripts/inventory_menu.gd").new()
 var audio
 var vehicle_probe: ReflectionProbe
@@ -61,6 +63,7 @@ func _ready() -> void:
 	car.setup(land)
 	add_child(driver)
 	driver.setup(car,land)
+	driver.shop=village.shop
 	driver.home=village.home
 	driver.garden=village.garden
 	village.garden.setup(driver)
@@ -117,6 +120,9 @@ func _animal_view(x: float,z: float,span: float) -> void:
 
 func _apps() -> void:
 	add_child(inventory_menu)
+	add_child(trade_menu)
+	var guest:=headless or car.auto_drive or args.has("--guest-garden") or args.has("--snapshots") or args.has("--shop-video")
+	trade_menu.setup(driver,"" if guest else "user://trade.cfg")
 	if not headless:
 		audio=preload("res://scripts/audio.gd").new()
 		add_child(audio)
@@ -124,6 +130,7 @@ func _apps() -> void:
 		add_child(overlay)
 		overlay.driver=driver
 		inventory_menu.visibility_changed.connect(func():overlay.canvas.visible=not inventory_menu.visible)
+		trade_menu.visibility_changed.connect(func():overlay.canvas.visible=not trade_menu.visible)
 		driver.hint.connect(overlay.flash)
 		driver.sound.connect(audio.play_action)
 		overlay.visible=not captures and not args.has("--clean")
@@ -277,7 +284,7 @@ func _follow(dt: float) -> void:
 	var pos:=pose.origin
 	if vehicle_probe:
 		var center: Vector3=driver.position if driver.on_foot() else pos
-		driver_fill.visible=driver.progress>.42 and not village.home.inside
+		driver_fill.visible=driver.progress>.42 and not driver.indoors()
 		if driver_fill.visible:
 			var feet: Vector3=driver.position if driver.on_foot() else pose*(driver.rig.STAND-Vector3.UP*car.LIFT)
 			driver_fill.position=feet+Vector3(.32,3.35,2.1)
@@ -304,6 +311,8 @@ func _follow(dt: float) -> void:
 	if driver.state!=driver.DRIVING:goal=driver.focus()
 	if village.garden.target:
 		goal=goal.lerp(village.garden.target.position+Vector3.UP*.43,.46)
+	if village.shop.inside:
+		goal=goal.lerp(village.shop.position+Vector3(0.,.9,0.),.86*smoothstep(4.,10.,zoom))
 	if village.home.inside:
 		var middle:=village.home.position+Vector3(.0,.82,.685)
 		goal=goal.lerp(middle,.78*smoothstep(4.,10.,zoom))
@@ -315,11 +324,18 @@ func _follow(dt: float) -> void:
 			if offset.x>0. and distance<2.8:
 				goal.y+=.49*(1.-smoothstep(1.13,2.8,distance))*(1.-smoothstep(3.75,6.,zoom))
 				break
+	var serving:=trade_menu.mode==Trade.SHOP
+	var collecting:=trade_menu.mode==Trade.PICKUP
+	if serving or collecting:
+		var subject:=Vector3(-1.41,1.21,-1.69) if serving else Vector3(2.46,1.18,-1.65)
+		goal=village.shop.position+subject+Vector3(.78,0.,-.78)
 	if goal.distance_to(focal)>8.:focal=goal
 	focal=focal.lerp(goal,1.-exp(-dt*11.))
 	if photo_center.is_finite():focal=photo_center
 	if args.has("--fixed-pool-view"):focal=Vector3(-1.45,.65,6.42)
-	var span:=minf(zoom,10.) if village.home.inside else zoom
+	var span:=minf(zoom,10.) if driver.indoors() else zoom
+	if serving:span=2.75
+	if collecting:span=4.5
 	if village.garden.target:span=minf(span,4.73)
 	if driver.pet.target:
 		var close:=3.3 if driver.pet.target.kind==animals.DOG else 2.85
@@ -373,6 +389,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMagnifyGesture:zoom=clampf(zoom/e.factor,3.75,39.)
 	if not (e is InputEventKey and e.pressed and not e.echo):return
 	match e.physical_keycode:
+		KEY_P:
+			_inspect_car(false)
+			trade_menu.open(Trade.PHONE)
 		KEY_TAB:
 			_inspect_car(false)
 			inventory_menu.open(driver.inventory,driver.at_car())
@@ -422,7 +441,7 @@ func _process(dt: float) -> void:
 			if audio:audio.silence()
 	_follow(dt)
 	if overlay:overlay.update_dash(car,elapsed)
-	if audio and not muted_for_exit:audio.mix_car(car,dt,village.home.inside)
+	if audio and not muted_for_exit:audio.mix_car(car,dt,driver.indoors())
 	if muted_for_exit:animals.silence()
 	if single!="":
 		if tick==45: _shot(single)

@@ -58,25 +58,29 @@ func _info(h: float) -> void:
 	if fade>.001:
 		txt(Vector2(43,58),"Б Е Р Ё З О В К А",20,Color(ink,fade))
 		txt(Vector2(44,83),"14 октября    /    +4 °C",14,Color(ink,fade*.9))
+	if time-last_hint<2.6 and notice.begins_with("Заказ"):
+		txt(Vector2(43,119),notice,17,amber)
 	if help:
 		var x:=34.
 		var panel := StyleBoxFlat.new()
 		panel.bg_color=Color(.052,.066,.059,.91)
 		panel.set_corner_radius_all(8)
-		var guide:=[["W A S D   /   ← ↑ ↓ →","Движение"],["E","Нива, питомец, дом или грядка"],["1   /   2   /   3","Семена у вскопанной грядки"],["Tab","Инвентарь и деньги"],["Пробел","Ручной тормоз"],["Shift","Пониженная передача"],["R","Вернуться на дорогу"],["Колесо   /   +  −","Масштаб"],["Удерживать C","Салон на стоянке"],["F   /   M","Фары   /   звук"],["H   /   F11","Приборы   /   полный экран"],["F1   /   Esc","Справка   /   выход"]]
+		var guide:=[["W A S D   /   ← ↑ ↓ →","Движение"],["E","Взаимодействие, вход, покупка"],["1   /   2   /   3","Семена у вскопанной грядки"],["Tab","Инвентарь и деньги"],["P","Телефон и заказы Wildberries"],["Пробел","Ручной тормоз"],["Shift","Пониженная передача"],["R","Вернуться на дорогу"],["Колесо   /   +  −","Масштаб"],["Удерживать C","Салон на стоянке"],["F   /   M","Фары   /   звук"],["H   /   F11","Приборы   /   полный экран"],["F1   /   Esc","Справка   /   выход"]]
 		var height:=guide.size()*30+31
 		var y:=h-height-36.
 		canvas.draw_style_box(panel,Rect2(x,y,455,height))
 		for row in guide.size():
 			txt(Vector2(x+20,y+33+row*30),guide[row][0],14,amber)
 			txt(Vector2(x+197,y+33+row*30),guide[row][1],14,ink)
+	elif driver.state==driver.WALKING and (driver.shop.inside or driver.shop.near):
+		txt(Vector2(40,h-43),driver.shop.prompt(),18,ink)
 	elif driver.state==driver.WALKING and driver.garden.nearby:
 		_garden(h)
 	elif driver.state==driver.WALKING and driver.home.near and not driver.pet.target:
 		txt(Vector2(40,h-43),"E    Выйти во двор" if driver.home.inside else "E    Войти в дом № 7",18,ink)
 	elif driver.state==driver.WALKING and driver.pet.prompt()!="":
 		txt(Vector2(40,h-43),driver.pet.prompt(),18,ink)
-	elif time-last_hint<2.6 and notice!="":
+	elif time-last_hint<2.6 and notice!="" and not notice.begins_with("Заказ"):
 		txt(Vector2(40,h-43),notice,17,ink)
 	elif driver.on_foot():
 		if driver.home.inside:
@@ -90,7 +94,7 @@ func _info(h: float) -> void:
 	elif not vehicle.roof.visible:
 		txt(Vector2(40,h-43),"Отпусти C, чтобы вернуть крышу",15,ink)
 	elif time<13.:
-		txt(Vector2(40,h-43),"W A S D    Движение       E    Выйти       Tab    Инвентарь       Удерживай C    Салон       F1    Управление",15,Color(ink,1.-smoothstep(10.,13.,time)))
+		txt(Vector2(40,h-43),"W A S D    Движение       E    Выйти       Tab    Инвентарь       P    Телефон       Удерживай C    Салон       F1    Управление",15,Color(ink,1.-smoothstep(10.,13.,time)))
 
 func _garden(h: float) -> void:
 	var garden=driver.garden

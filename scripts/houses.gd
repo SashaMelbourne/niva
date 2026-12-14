@@ -14,7 +14,7 @@ const DESIGNS:=[
 	[7.8,6.69,3.05,3.04,0.,false,BOARDS,"738eab","798f9e","ece0bf","5e7671",3],
 	[8.88,8.76,3.38,1.73,2.31,true,BRICK,"b57554","aaa889","e0daba","735043",4],
 	[9.66,6.48,3.32,2.74,0.,false,BOARDS,"73a29b","7c9f96","e8d5a5","737976",3],
-	[8.98,7.66,3.3,1.05,2.22,true,BRICK,"cabfa7","97b3af","d5dbc6","737a79",3]
+	[8.98,7.66,3.3,1.05,2.22,true,BOARDS,"d9c198","97b3af","e2e4d7","5e7973",3]
 ]
 const FABRICS:=["79544a","617960","954336","42665c","735672","a05b3f","64594a","62689d","7e433d","53827b"]
 var depth: float
@@ -145,7 +145,7 @@ func build() -> void:
 			for j in count:
 				var pos: float=(j-(count-1)*.5)*pitch
 				if not f and s>0. and pos>.0:continue
-				if shop and f and j==1:continue
+				if shop and f:continue
 				if id==8 and not f and j==0:continue
 				var lit:=active and ((j+id+(1 if not f else 0))%3==0 or shop)
 				var room:=occupied and f and s==mirror and j==floori(count*.5)
@@ -271,16 +271,35 @@ func porch() -> void:
 			beam(Vector3(x,1.36,z+.72*s),Vector3(x+.922,.983,z+.72*s),.079,trim)
 
 func storefront() -> void:
+	const Sign=preload("res://scripts/shop_sign.gd")
+	front=true
 	for s: float in [-1.,1.]:
-		b(s*(depth+.15),1.43,0.,.196,2.37,1.41,"38605a",16)
+		sign_face=s
+		b(s*(depth+.15),1.43,0.,.196,2.37,1.41,"e8e4d8",16)
 		b(s*(depth+.26),1.78,0.,.05,1.27,1.084,"f5ce92",5)
-		b(s*(depth+.68),.134,0.,1.56,.379,3.78,"9b9285",3,Vector3.ZERO,true)
+		b(s*(depth+.31),1.77,0.,.036,.35,.55,"286558")
+		v.letter(world(Vector3(s*(depth+.34),1.77,0.)),"Открыто",s*mirror*PI/2.,.0028,false)
+		b(s*(depth+.352),1.223,.48,.091,.35,.045,"545751")
+		b(s*(depth+.55),.134,0.,1.31,.379,3.78,"9b9285",3,Vector3.ZERO,true)
+		b(s*(depth+1.35),.032,0.,.34,.235,2.04,"aca595",3,Vector3.ZERO,true)
 		b(s*(depth+.94),2.749,0.,1.99,.153,6.53,"496e6c",2)
-		for k in [-1.,1.]:
+		for k: float in [-1.,1.]:
+			window(depth,1.64,2.19*k,1.79,1.48,true)
 			b(s*(depth+1.79),1.36,2.941*k,.102,2.696,.102,"557775")
 		b(s*(depth+1.924),3.074,0.,.115,.897,6.53,"345854")
-		v.letter(world(Vector3(s*(depth+1.999),3.074,0.)),"ПРОДУКТЫ",s*mirror*PI/2.,.012)
-	lamp(depth+.93,2.3,0.,2.32)
+		v.letter(world(Vector3(s*(depth+1.999),3.074,0.)),"ПРОДУКТЫ",s*mirror*PI/2.,.012,false)
+		lamp(s*(depth+.93),2.3,0.,2.32)
+	# The long wall is visible from the bend even at the fixed isometric angle.
+	for x in [-1.77,1.77]:b(x,2.96,width+.235,.051,.48,.434,"4c4547")
+	b(0.,2.96,width+.49,5.08,.88,.182,"522755")
+	b(0.,2.96,width+.596,4.99,.815,.066,"920971",5)
+	Sign.face(v,world(Vector3(0.,2.96,width+.637)),0.,4.57,Sign.NAMEPLATE,true)
+	# Two faces on the metal bracket over the street entrance.
+	b(depth+1.91,2.96,3.514,.134,.31,.69,"93968d")
+	b(depth+1.89,2.96,3.232,.189,.624,.086,"879187")
+	b(depth+1.91,2.96,4.28,.157,.913,.913,"aa157c")
+	for s: float in [-1.,1.]:
+		Sign.face(v,world(Vector3(depth+1.91+s*.085,2.96,4.28)),s*mirror*PI/2.,1.,Sign.BLADE,true)
 
 func chimney(rise: float) -> void:
 	var x: float=[-1.55,-.77,-1.24,.91,-.76,-1.31,-.27,-1.51,.0,-1.58,.73][id]

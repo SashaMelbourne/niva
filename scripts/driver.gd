@@ -14,6 +14,9 @@ var approach_time:=0.
 var car
 var land
 var home
+var shop
+var shopping:=false
+signal trade_requested(mode: int)
 var garden
 var capsule:=CapsuleShape3D.new()
 var probe:=PhysicsShapeQueryParameters3D.new()
@@ -58,8 +61,11 @@ func near_door() -> bool:
 	var local: Vector3=car.to_local(position)
 	return local.x< -1. and Vector2(local.x+.79,local.z-.21).length()<1.74 and absf(local.y+.63)<.7
 
+func indoors() -> bool:
+	return home.inside or shop.inside
+
 func at_car() -> bool:
-	return state==DRIVING or (state==WALKING and not home.inside and near_door())
+	return state==DRIVING or (state==WALKING and not indoors() and near_door())
 
 func _landing() -> Vector3:
 	var p: Vector3=car.to_global(rig.STAND-Vector3.UP*car.LIFT)
@@ -101,6 +107,13 @@ func _interact() -> void:
 		state=LEAVING
 		sound.emit("open")
 	elif state==WALKING:
+		if shop.near:
+			shop.cross_door(self)
+			return
+		if shop.inside:
+			if shop.counter>=0:trade_requested.emit(shop.counter)
+			else:hint.emit("Подойди к прилавку или к выходу")
+			return
 		if garden.nearby:
 			garden.start(self)
 			return
@@ -123,6 +136,11 @@ func _interact() -> void:
 		state=APPROACHING
 
 func _physics_process(dt: float) -> void:
+	if shopping:
+		action=false
+		velocity=Vector3.ZERO
+		if on_foot():rig.walk(self,dt)
+		return
 	if garden.target:
 		action=false
 		garden.advance(self,dt)
@@ -130,7 +148,8 @@ func _physics_process(dt: float) -> void:
 	if state==WALKING and not pet.target:
 		home.scan(self)
 		garden.scan(self)
-		if home.inside or home.near or garden.nearby:pet.nearby=null
+		shop.scan(self)
+		if indoors() or home.near or shop.near or garden.nearby:pet.nearby=null
 		else:pet.scan(self)
 	if action:
 		action=false
@@ -194,7 +213,7 @@ func _move(direction: Vector3,speed: float,dt: float) -> void:
 	velocity.x=move_toward(velocity.x,want.x,dt*11.)
 	velocity.z=move_toward(velocity.z,want.z,dt*11.)
 	# Slide around a pet rather than passing through it on the last step.
-	if not home.inside and not pet.target:
+	if not indoors() and not pet.target:
 		for a in pet.animals.pets:
 			var away:=Vector2(position.x,position.z)-Vector2(a.pos)
 			var radius: float=.31+a.radius*.45
@@ -207,4 +226,4 @@ func _move(direction: Vector3,speed: float,dt: float) -> void:
 	move_and_slide()
 	var footfall:=rig.walk(self,dt)
 	if footfall and is_on_floor() and velocity.slide(Vector3.UP).length()>.5:
-		sound.emit("splash" if not home.inside and rig.print_step(land) else "step")
+		sound.emit("splash" if not indoors() and rig.print_step(land) else "step")

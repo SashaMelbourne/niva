@@ -86,9 +86,11 @@ func plant(builder,terrain) -> void:
 	rng.seed=341
 	var species: Array=[tree(),tree(),tree(),tree()]
 	for lot in land.lots:
+		# Keep the approach to the pickup sign and the cutaway clear of branches.
+		var shop: bool=lot==land.lots[10]
 		add_tree(lot[0]-lot[2]*6.47,lot[1]-5.82,.94,true)
-		add_tree(lot[0]+lot[2]*6.43,lot[1]+6.84,1.13,false)
-		add_tree(lot[0]+lot[2]*12.75,lot[1]+6.24,.79,true)
+		add_tree(lot[0]+lot[2]*6.43,lot[1]+(17.2 if shop else 6.84),1.13,false)
+		add_tree(lot[0]+lot[2]*(17.5 if shop else 12.75),lot[1]+6.24,.79,true)
 	for pt in [Vector2(5,-13),Vector2(-4.3,12),Vector2(7.84,6.61),Vector2(11,-5),Vector2(-5.4,-9.6),Vector2(-8,-11.2)]:
 		add_tree(pt.x,pt.y,rng.randf_range(.74,1.13),true)
 	for i in 2150:

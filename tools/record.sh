@@ -40,6 +40,12 @@ elif test "${1:-}" = garden; then
     length=778
     check="GARDEN PASS"
     movie=build/Niva-Garden.mp4
+elif test "${1:-}" = shop; then
+    tag=shop
+    script=tools/shop_preview.gd
+    length=585
+    check="SHOP PASS"
+    movie=build/Niva-Shop.mp4
 else
     tag=crash
     script=tools/crash_preview.gd

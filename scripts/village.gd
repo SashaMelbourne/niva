@@ -7,9 +7,11 @@ var side:=1.
 var lots: Array
 var rooms: Array[Node3D]=[]
 var signs: Array[Label3D]=[]
+var storefront_materials: Array[ShaderMaterial]=[]
 var smoke_mat:=ShaderMaterial.new()
 var forest
 var garden:=preload("res://scripts/garden.gd").new()
+var shop:=preload("res://scripts/shop.gd").new()
 var home:=preload("res://scripts/home.gd").new()
 
 func build(terrain) -> void:
@@ -22,15 +24,24 @@ func build(terrain) -> void:
 		var house:=preload("res://scripts/houses.gd").new(self,i)
 		var first:=get_child_count()
 		house.build()
-		if i==0:
+		if i==0 or i==10:
+			var room: Variant=home if i==0 else shop
 			# Separate only the shell. Its colliders remain in the village body.
 			flush()
 			var exterior:=get_children().slice(first)
-			add_child(home.shell)
-			for part in exterior:part.reparent(home.shell,false)
-			add_child(home)
-			home.build(house.origin)
-			add_child(garden)
+			add_child(room.shell)
+			if i==10:
+				# The canopy is much closer to the pedestrian than the house roof.
+				var facade:=material.duplicate() as ShaderMaterial
+				storefront_materials.append(facade)
+				for surface in storefront_materials:surface.set_shader_parameter("cutaway_scale",.49)
+				for part in exterior:
+					if part is MultiMeshInstance3D and part.material_override==material:
+						part.material_override=facade
+			for part in exterior:part.reparent(room.shell,false)
+			add_child(room)
+			room.build(house.origin)
+			if i==0:add_child(garden)
 		if i<10:preload("res://scripts/fences.gd").new(self,i).build()
 		preload("res://scripts/yards.gd").new(self,i).build(house)
 		flush()
@@ -45,7 +56,7 @@ func build(terrain) -> void:
 func b(x: float,y: float,z: float,dx: float,dy: float,dz: float,col: String,kind:=0,rot:=Vector3.ZERO,solid:=false) -> void:
 	box(p+Vector3(x*side,y,z),Vector3(dx,dy,dz),col,kind,rot,solid)
 
-func letter(pos: Vector3,title: String,yaw: float,scale_text: float) -> void:
+func letter(pos: Vector3,title: String,yaw: float,scale_text: float,two_sided:=true) -> void:
 	var label := Label3D.new()
 	label.position=pos
 	label.rotation.y=yaw
@@ -55,10 +66,12 @@ func letter(pos: Vector3,title: String,yaw: float,scale_text: float) -> void:
 	label.pixel_size=scale_text
 	label.modulate=Color("f9ecc6")
 	label.shaded=true
+	label.double_sided=two_sided
 	add_child(label)
 	signs.append(label)
 
 func set_focus(goal: Vector3,focal: Vector3,axis: Vector3) -> void:
+	for panel in storefront_materials:panel.set_shader_parameter("focus",goal)
 	material.set_shader_parameter("focus",goal)
 	wire.set_shader_parameter("focus",goal)
 	forest.foliage.set_shader_parameter("focus",goal)

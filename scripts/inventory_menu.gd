@@ -8,7 +8,7 @@ const REGIONS:=[
 	Rect2(26,12,414,430),Rect2(447,14,430,422),Rect2(892,12,432,420),Rect2(1347,0,427,455),
 	Rect2(17,462,408,411),Rect2(463,464,420,408),Rect2(895,461,421,414),Rect2(1354,465,417,414)
 ]
-const BAG_ICONS:={Inventory.BACKPACK:6,Inventory.BAG:7}
+const BAG_ICONS:={Inventory.BACKPACK:-2,Inventory.BAG:-1}
 const NONE:=Vector2i(-1,-1)
 const INK:=Color("f7efdc")
 const AMBER:=Color("ffc37d")
@@ -98,6 +98,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouse:using_mouse=true
 	if not event is InputEventKey:return
 	using_mouse=false
+	if event.physical_keycode==KEY_F and event.pressed and not event.echo and selected!=NONE:
+		get_viewport().set_input_as_handled()
+		if inventory.consume(selected):selected=NONE
+		return
 	if event.physical_keycode in [KEY_TAB,KEY_ESCAPE]:
 		get_viewport().set_input_as_handled()
 		if event.pressed and not event.echo:close()
@@ -163,8 +167,9 @@ func _drag(_pos: Vector2,at: Vector2i,source: Button) -> Variant:
 	var preview:=Control.new()
 	var icon:=TextureRect.new()
 	var texture:=AtlasTexture.new()
-	texture.atlas=ART
-	texture.region=REGIONS[_item(at)]
+	var id:=_item(at)
+	texture.atlas=Inventory.GOODS if id>=Inventory.FIRST_GOOD else ART
+	texture.region=Inventory.goods_region(id) if id>=Inventory.FIRST_GOOD else REGIONS[id]
 	icon.texture=texture
 	icon.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -190,11 +195,12 @@ func _text(at: Vector2,text: String,size: int,color: Color,right:=false) -> void
 	canvas.draw_string(font,at,text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
 
 func _icon(at: Vector2,id: int,size: float) -> void:
-	var src: Rect2=REGIONS[id]
+	var art:=Inventory.GOODS if id>=Inventory.FIRST_GOOD else ART
+	var src: Rect2=Inventory.goods_region(id) if id>=Inventory.FIRST_GOOD else REGIONS[id]
 	var extent:=src.size*(size/maxf(src.size.x,src.size.y))
 	var start:=at-extent*.5
-	canvas.draw_texture_rect_region(ART,Rect2(start+Vector2(1,3),extent),src,Color(0,0,0,.55))
-	canvas.draw_texture_rect_region(ART,Rect2(start,extent),src)
+	canvas.draw_texture_rect_region(art,Rect2(start+Vector2(1,3),extent),src,Color(0,0,0,.55))
+	canvas.draw_texture_rect_region(art,Rect2(start,extent),src)
 
 func _active(button: Button) -> bool:
 	return button.is_hovered() if using_mouse else button.has_focus()
@@ -266,6 +272,7 @@ func _paint() -> void:
 	var hint:="Стрелки и Enter или мышь"
 	if selected!=NONE:
 		hint=Inventory.ITEMS[_item(selected)]+"    ·    Выбери новое место"
+		if inventory.is_food(selected):hint+="    ·    F    Использовать продукт"
 	else:
 		for at in cells:
 			if at.x!=Inventory.POCKETS and _active(cells[at]) and _item(at)!=Inventory.EMPTY:

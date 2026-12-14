@@ -1,5 +1,11 @@
 # Материалы и звук
 
+Для сельпо за основу взяты фотографии магазинов [в Трегуляе](https://www.taminfo.ru/important/61630-v-poselke-tregulyay-zakrylsya-edinstvennyy-magazin-zhiteli-prosyat-pomoschi-u-vlastey.html), [в Камском Устье](https://kamskoe-ustie.ru/news/obshestvo/rabotniki-torgovli-otmecaiut-svoi-professionalnyi-prazdnik), [в Новосибирской области](https://gorsite.ru/news/geroi_truda/prodavets_iz_malenkogo_magazinchika_v_novosibirskoy_oblasti_rasskazala_o_sposobakh_obshcheniya_s_kli/) и [в Костомарове](https://riavrn.ru/districts/podgorensky/v-podgorenskom-rayone-otkryli-pervyy-za-20-let-selskiy-magazin/). Здание и интерьер смоделированы для игры. Фотографии в сборку не входят.
+
+Контуры WILDBERRIES на фасаде и WB на кронштейне перенесены из [руководства по оформлению ПВЗ Wildberries](https://static-basket-03.wb.ru/vol40/docs/bb_pvz.pdf#page=10), страницы 10 и 13 PDF. Градиент и подсветка выполнены для игровой сцены. Товарные знаки принадлежат правообладателям. Игровой магазин не связан с сервисами компании.
+
+Портрет Валентины и изображения товаров созданы с помощью ImageGen. [Описание и запросы](tools/shop-art.md). Модель продавщицы, крой фартука и узор ткани сделаны для игры.
+
 Изображения предметов в инвентаре созданы с помощью ImageGen. Атлас находится в `assets/inventory/items.png`, описание для генерации — в `tools/inventory-art.md`.
 
 Голова водителя взята из [Human Head, Grab3D](https://grab3d.com/models/anatomy/human-head/), тело, куртка, джинсы и ботинки — из [Man in Winter Jacket, Mint](https://mint.gg/free-3d-models/man-in-winter-jacket). Скелет, кисти водителя и модели жителей основаны на [Casual Walker v1, tevy.dev](https://tevy.dev/models/casual-walker). Все три модели доступны по [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Для игры упрощена сетка головы, одежда привязана к скелету, добавлены вязаная шапка, воротник, манжеты, материалы и движения в салоне, у окна, при выходе и посадке.
