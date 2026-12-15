@@ -34,7 +34,7 @@ func paint() -> void:
 	if not vehicle:return
 	var w:=canvas.size.x
 	var h:=canvas.size.y
-	if driver.state==driver.DRIVING:_speedometer(w,h)
+	if driver.state==driver.DRIVING and not driver.life.journal:_speedometer(w,h)
 	_info(h)
 
 func _speedometer(w: float,h: float) -> void:
@@ -54,10 +54,11 @@ func _speedometer(w: float,h: float) -> void:
 	txt(center+Vector2(-53.,48.),gear,14,amber,HORIZONTAL_ALIGNMENT_CENTER,106.)
 
 func _info(h: float) -> void:
+	if driver.life.journal or driver.life.task!="":return
 	var fade:=1.-smoothstep(4.8,7.5,time)
 	if fade>.001:
 		txt(Vector2(43,58),"Б Е Р Ё З О В К А",20,Color(ink,fade))
-		txt(Vector2(44,83),"14 октября    /    +4 °C",14,Color(ink,fade*.9))
+		txt(Vector2(44,83),"Октябрь    /    +4 °C",14,Color(ink,fade*.9))
 	if time-last_hint<2.6 and notice.begins_with("Заказ"):
 		txt(Vector2(43,119),notice,17,amber)
 	if help:
@@ -66,12 +67,15 @@ func _info(h: float) -> void:
 		panel.bg_color=Color(.052,.066,.059,.91)
 		panel.set_corner_radius_all(8)
 		var guide:=[["W A S D   /   ← ↑ ↓ →","Движение"],["E","Взаимодействие, вход, покупка"],["1   /   2   /   3","Семена у вскопанной грядки"],["Tab","Инвентарь и деньги"],["P","Телефон и заказы Wildberries"],["Пробел","Ручной тормоз"],["Shift","Пониженная передача"],["R","Вернуться на дорогу"],["Колесо   /   +  −","Масштаб"],["Удерживать C","Салон на стоянке"],["F   /   M","Фары   /   звук"],["H   /   F11","Приборы   /   полный экран"],["F1   /   Esc","Справка   /   выход"]]
+		guide.insert(2,["J   /   Q","Ежедневник   /   сменить действие"])
+		guide.insert(3,["T   /   N   /   B","Радио   /   запись   /   громкость"])
 		var height:=guide.size()*30+31
 		var y:=h-height-36.
 		canvas.draw_style_box(panel,Rect2(x,y,455,height))
 		for row in guide.size():
 			txt(Vector2(x+20,y+33+row*30),guide[row][0],14,amber)
 			txt(Vector2(x+197,y+33+row*30),guide[row][1],14,ink)
+	elif driver.state==driver.WALKING and driver.life.nearby>=0 and not driver.pet.nearby:return
 	elif driver.state==driver.WALKING and (driver.shop.inside or driver.shop.near):
 		txt(Vector2(40,h-43),driver.shop.prompt(),18,ink)
 	elif driver.state==driver.WALKING and driver.garden.nearby:
@@ -94,7 +98,7 @@ func _info(h: float) -> void:
 	elif not vehicle.roof.visible:
 		txt(Vector2(40,h-43),"Отпусти C, чтобы вернуть крышу",15,ink)
 	elif time<13.:
-		txt(Vector2(40,h-43),"W A S D    Движение       E    Выйти       Tab    Инвентарь       P    Телефон       Удерживай C    Салон       F1    Управление",15,Color(ink,1.-smoothstep(10.,13.,time)))
+		txt(Vector2(40,h-43),"W A S D    Движение       E    Выйти       J    Дела       T    Магнитола       Tab    Инвентарь       P    Телефон       C    Салон       F1    Управление",15,Color(ink,1.-smoothstep(10.,13.,time)))
 
 func _garden(h: float) -> void:
 	var garden=driver.garden

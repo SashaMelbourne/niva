@@ -8,6 +8,8 @@ var threshold: Vector3
 var outside: Vector3
 var inside:=false
 var near:=false
+var worn:=Node3D.new()
+var boards:=Node3D.new()
 var rng:=RandomNumberGenerator.new()
 
 func scan(player) -> void:
@@ -71,7 +73,15 @@ func build(origin: Vector3) -> void:
 			b(-.886+i*.054,.017,.76+1.814*s,.021,.015,.091,"bfaa81")
 	_icons()
 	_keepsakes()
+	flush()
+	add_child(worn)
+	var first:=get_child_count()
 	_neglect()
+	# Makeshift battens over the draughty back window.
+	for j in 3:
+		box(Vector3(.514,1.05+j*.32,-2.845),Vector3(1.48,.139,.043),"81583a",1,Vector3(0,0,.11-.12*j))
+	flush()
+	for item in get_children().slice(first):item.reparent(worn,false)
 	# Sepia prints and a stopped clock.
 	for x in [-2.89,-2.445]:
 		b(x,2.081,-3.061,.406,.527,.072,"53392d")
@@ -153,7 +163,7 @@ func _bed() -> void:
 	b(-3.287,.367,2.135,1.36,.652,2.037,"776045",14,true)
 	b(-3.287,.681,2.135,1.338,.263,2.018,"d8caab",3)
 	b(-3.287,.839,1.964,1.395,.189,1.684,"4d655c",31)
-	box(Vector3(-3.32,1.034,2.712),Vector3(.986,.191,.58),"b2a183",3,Vector3(.068,-.13,.098))
+	box(Vector3(-3.32,.972,2.712),Vector3(.986,.12,.58),"d6c6a9",0,Vector3(.068,-.13,.054))
 	for s in [-1.,1.]:
 		var z: float=2.135+s*1.035
 		rod(Vector3(-3.967,1.135,z),Vector3(-2.61,1.135,z),.034,"434033")

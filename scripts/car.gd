@@ -54,6 +54,9 @@ var glass := ShaderMaterial.new()
 var headlamp:=ShaderMaterial.new()
 var lamps_on:=true
 var damage:=preload("res://scripts/damage.gd").new()
+# Worn plugs lose torque under load. Worn tyres limit the friction circle.
+var ignition:=1.
+var tread:=1.
 
 func update_lights() -> void:
 	for i in lights.size():lights[i].visible=lamps_on and damage.broken[i]<.5
@@ -286,6 +289,7 @@ func _physics_process(dt: float) -> void:
 		var dist := REST+.06
 		var lock := (parking and i>=2) or reverse_brake
 		var torque := drive*(665. if low else 458.)*clampf(1.-absf(spin[i])/(24. if low else 64.),.04,1.)
+		torque*=lerpf(.52,1.,ignition)
 		var spray := false
 		if not hit.is_empty() and hit.normal.dot(base.y)>.25:
 			grounded+=1
@@ -316,6 +320,7 @@ func _physics_process(dt: float) -> void:
 			var friction:=lerpf(.438,.87,soil.x)*(1.-.69*dirt-.14*soil.z)*(1.-.54*bog[i])
 			friction*=1.-.31*mat_slip-.11*coating[i]-.16*grass*track.a
 			if low:friction*=1.+.22*(1.-churn)*dirt
+			friction*=lerpf(.58,1.,tread)
 			var max_force := load_n*maxf(.08,friction)
 			# A progressive slip curve. A spinning tyre loses bite on wet clay.
 			var bite := 1.-churn*.46

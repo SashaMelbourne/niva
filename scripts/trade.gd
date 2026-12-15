@@ -11,6 +11,7 @@ signal save_failed
 var stock: Inventory
 var orders: Dictionary[int,float]={}
 var path:=""
+var homestead
 
 func setup(contents: Inventory,filename: String) -> void:
 	stock=contents
@@ -57,9 +58,10 @@ func exchange(mode: int,id: int) -> String:
 	return "%s   →   %s"%[Inventory.ITEMS[id],Inventory.PLACES[target].to_lower()]
 
 # One snapshot for cash, contents and parcels. Persist deadlines across game restarts.
-func save() -> void:
-	if path.is_empty():return
+func save() -> bool:
+	if path.is_empty():return true
 	var data:=ConfigFile.new()
+	if homestead:homestead.write_to(data)
 	data.set_value("player","rubles",stock.rubles)
 	data.set_value("player","carried",stock.carried)
 	data.set_value("player","slots",stock.slots)
@@ -68,6 +70,8 @@ func save() -> void:
 	var tmp:=path+".tmp"
 	if data.save(tmp)!=OK or DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(path))!=OK:
 		save_failed.emit()
+		return false
+	return true
 
 func restore() -> void:
 	var data:=ConfigFile.new()
@@ -84,6 +88,7 @@ func restore() -> void:
 	stock.carried.assign(carried)
 	stock.carried[0]=true
 	stock.rubles=maxi(0,int(data.get_value("player","rubles",0)))
+	if homestead and data.has_section("house"):homestead.read_from(data)
 	stock.equipment_changed.emit()
 	orders.clear()
 	var now:=Time.get_unix_time_from_system()

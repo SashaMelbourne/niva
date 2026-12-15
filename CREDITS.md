@@ -61,3 +61,7 @@
 | [Rusty Corrugated Iron](https://polyhaven.com/a/rusty_corrugated_iron) | Charlotte Baglioni |
 | [Dirty Concrete](https://polyhaven.com/a/dirty_concrete) | Rob Tuytel |
 | [Bark Brown 01](https://polyhaven.com/a/bark_brown_01) | Rob Tuytel |
+
+## Магнитола и звуки хозяйства
+
+«Последняя электричка» и «Огни за рекой» — оригинальные инструментальные стилизации. Музыка, удары по дереву и металлу и шум покоса синтезированы в `tools/cassette.py`. Включаемая игроком станция [«Ретро FM 90-е»](https://retrofm.ru/) передаёт эфир по сети. Записи из эфира в комплект игры не входят.

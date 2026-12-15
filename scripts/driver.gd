@@ -18,6 +18,7 @@ var shop
 var shopping:=false
 signal trade_requested(mode: int)
 var garden
+var life
 var capsule:=CapsuleShape3D.new()
 var probe:=PhysicsShapeQueryParameters3D.new()
 signal hint(message: String)
@@ -59,7 +60,7 @@ func focus() -> Vector3:
 
 func near_door() -> bool:
 	var local: Vector3=car.to_local(position)
-	return local.x< -1. and Vector2(local.x+.79,local.z-.21).length()<1.74 and absf(local.y+.63)<.7
+	return local.x< -1. and local.z>-.85 and Vector2(local.x+.79,local.z-.21).length()<1.74 and absf(local.y+.63)<.7
 
 func indoors() -> bool:
 	return home.inside or shop.inside
@@ -107,6 +108,7 @@ func _interact() -> void:
 		state=LEAVING
 		sound.emit("open")
 	elif state==WALKING:
+		if life and life.interact():return
 		if shop.near:
 			shop.cross_door(self)
 			return
@@ -136,6 +138,10 @@ func _interact() -> void:
 		state=APPROACHING
 
 func _physics_process(dt: float) -> void:
+	if life and life.busy():
+		action=false
+		life.advance(dt)
+		return
 	if shopping:
 		action=false
 		velocity=Vector3.ZERO
@@ -149,7 +155,8 @@ func _physics_process(dt: float) -> void:
 		home.scan(self)
 		garden.scan(self)
 		shop.scan(self)
-		if indoors() or home.near or shop.near or garden.nearby:pet.nearby=null
+		if life:life.scan()
+		if indoors() or home.near or shop.near or garden.nearby or (life and life.nearby>=0):pet.nearby=null
 		else:pet.scan(self)
 	if action:
 		action=false

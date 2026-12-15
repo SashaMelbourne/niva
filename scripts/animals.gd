@@ -307,6 +307,7 @@ func _route_goal(a: Animal, dt: float) -> void:
 	a.goal=a.route[a.waypoint]
 
 func _can_move(a: Animal,p: Vector2) -> bool:
+	if a.kind>GOAT and Rect2(-16.55,9.78,5.67,5.39).has_point(p):return false
 	return a.kind<=GOAT or paths.clear(p,a.kind==GOOSE)
 
 func _process(delta: float) -> void:

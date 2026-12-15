@@ -35,6 +35,7 @@ const Trade=preload("res://scripts/trade.gd")
 var trade_menu:=preload("res://scripts/trade_menu.gd").new()
 var inventory_menu:=preload("res://scripts/inventory_menu.gd").new()
 var audio
+var life:=preload("res://scripts/homestead.gd").new()
 var vehicle_probe: ReflectionProbe
 var driver_fill:=OmniLight3D.new()
 var paint_view: SubViewport
@@ -122,7 +123,10 @@ func _apps() -> void:
 	add_child(inventory_menu)
 	add_child(trade_menu)
 	var guest:=headless or car.auto_drive or args.has("--guest-garden") or args.has("--snapshots") or args.has("--shop-video")
+	add_child(life)
+	life.setup(self,trade_menu.trade)
 	trade_menu.setup(driver,"" if guest else "user://trade.cfg")
+	life.start()
 	if not headless:
 		audio=preload("res://scripts/audio.gd").new()
 		add_child(audio)
@@ -316,6 +320,7 @@ func _follow(dt: float) -> void:
 	if village.home.inside:
 		var middle:=village.home.position+Vector3(.0,.82,.685)
 		goal=goal.lerp(middle,.78*smoothstep(4.,10.,zoom))
+	if life.busy():goal=life.viewpoint()
 	if driver.on_foot() and not driver.pet.target and zoom<6.:
 		# Keep the upper sash in frame on a close walk up to the window.
 		for room in village.rooms:
@@ -337,6 +342,7 @@ func _follow(dt: float) -> void:
 	if serving:span=2.75
 	if collecting:span=4.5
 	if village.garden.target:span=minf(span,4.73)
+	if life.busy():span=minf(span,life.view_size())
 	if driver.pet.target:
 		var close:=3.3 if driver.pet.target.kind==animals.DOG else 2.85
 		span=lerpf(zoom,minf(zoom,close),smoothstep(.0,.89,driver.pet.bend))
@@ -377,6 +383,7 @@ func _notification(what: int) -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if car.auto_drive:return
+	if life.handle(e):return
 	if e is InputEventKey and e.physical_keycode==KEY_C:
 		if driver.state!=driver.DRIVING:return
 		if not e.echo:
@@ -440,7 +447,9 @@ func _process(dt: float) -> void:
 			muted_for_exit=true
 			if audio:audio.silence()
 	_follow(dt)
-	if overlay:overlay.update_dash(car,elapsed)
+	if overlay:
+		overlay.update_dash(car,elapsed)
+		life.hud.visible=overlay.visible and overlay.canvas.visible and not overlay.help
 	if audio and not muted_for_exit:audio.mix_car(car,dt,driver.indoors())
 	if muted_for_exit:animals.silence()
 	if single!="":

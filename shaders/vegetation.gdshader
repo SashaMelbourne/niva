@@ -3,12 +3,17 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/traces.gdshaderinc"
 #include "res://shaders/cutaway.gdshaderinc"
 uniform sampler2D concrete_tex : source_color,filter_linear_mipmap,repeat_enable;
+uniform vec4 mowing_rect;
+uniform float mown_x = -500.;
 void vertex(){
 	kind=INSTANCE_CUSTOM.x;
 	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	if(kind==9.){
 		vec2 root=(MODEL_MATRIX*vec4(UV.x,0.,UV.y,1.)).xz;
 		float pressed=track_at(root).a;
+		if(root.x>mowing_rect.x && root.y>mowing_rect.y && root.x<min(mowing_rect.z,mown_x) && root.y<mowing_rect.w){
+			VERTEX.y*=.09;
+		}
 		VERTEX.xz+=(VERTEX.xz-UV)*pressed*.78;
 		VERTEX.y-=max(VERTEX.y,0.)*pressed*.93;
 	}

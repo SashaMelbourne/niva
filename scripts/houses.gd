@@ -74,7 +74,11 @@ func window(x: float,y: float,z: float,w: float,h: float,lit: bool,ornate:=false
 			detail(x+.223,sill-.181,z+(j-3)*w/7.,.055,.084,.084,sash,0,PI*.25)
 		detail(x+.221,lintel+.253,z,.087,.148,.148,trim,0,PI*.25)
 	if id==0 and sign_face>0. and front and z>1. and h>1.1:
+		v.flush()
+		var before: int=v.get_child_count()
 		for j in 2:detail(x+.263,y-.31+j*.426,z,.066,.192,w+.52,"897052",14,.174-j*.39)
+		v.flush()
+		for part in v.get_children().slice(before):part.reparent(v.home.boards,false)
 	if id==6 and z<0.:
 		detail(x+.23,y,z,.062,.17,w+.56,"645444",14,.28)
 

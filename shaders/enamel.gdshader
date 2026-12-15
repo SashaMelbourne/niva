@@ -3,6 +3,7 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/soil.gdshaderinc"
 #include "res://shaders/crush.gdshaderinc"
 uniform int mark_count=0;
+uniform bool repainted=false;
 uniform vec4 mark_start[24];
 uniform vec4 mark_end[24];
 varying float crush_depth;
@@ -37,6 +38,10 @@ void fragment(){
 	holes+=1.-smoothstep(.0,.113,length(vec2(abs(p.z)-1.297,(p.y-.789)*1.76)));
 	holes*=smoothstep(.71,.804,abs(p.x));
 	wear+=holes*.37;
+	if(repainted){
+		wear*=.59;
+		holes=0.;
+	}
 	if((wear>.87 && edge>.34) || (holes+.62*chip>.91)) discard;
 	float rust=smoothstep(.647,.681,wear);
 	float crust=smoothstep(.618,.653,wear);

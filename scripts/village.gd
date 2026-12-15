@@ -30,6 +30,7 @@ func build(terrain) -> void:
 			flush()
 			var exterior:=get_children().slice(first)
 			add_child(room.shell)
+			if i==0:room.shell.add_child(home.boards)
 			if i==10:
 				# The canopy is much closer to the pedestrian than the house roof.
 				var facade:=material.duplicate() as ShaderMaterial

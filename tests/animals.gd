@@ -34,7 +34,8 @@ func _process(_dt: float) -> bool:
 			check(fur.get_shader_parameter("hide_tex") is Texture2D,"Missing animal colour texture")
 			check(fur.get_shader_parameter("coat_normal") is Texture2D,"Missing animal normal map")
 			check(a.mesh.mesh.surface_get_format(0)&Mesh.ARRAY_FORMAT_COLOR!=0,"Missing motion masks")
-		check(counts==[6,8,1,1,11],"Unexpected population")
+		check(counts==[6,10,1,1,11],"Unexpected population")
+		check(game.life.yard.herd.size()==2,"Missing household goats")
 		print("COUNTS ",counts)
 	if frame==480:game._relocate(53.,-52.,.3)
 	for i in animals.herd.size():

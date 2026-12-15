@@ -41,6 +41,7 @@ func _ready() -> void:
 	foley["dig"]=track("step",-14.,false)
 	foley["rustle"]=track("step",-23.,false)
 	foley["splash"]=track("splash",-18.,false)
+	for id in ["metal","chop","hammer","swish"]:foley[id]=track(id,-12.,false)
 	birds=track("crow",-32.,false)
 	yard=track("yard",-29.,false)
 

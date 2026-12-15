@@ -146,6 +146,21 @@ func _impact(point: Vector3, normal: Vector3, span: float, work: float) -> void:
 		dirty=true
 		_rebuild.call_deferred()
 
+func restore_body() -> void:
+	dents=0
+	marks=0
+	oldest=0
+	depth=0.
+	total_work=0.
+	scrape_length=0.
+	broken=Vector2.ZERO
+	centres.fill(Vector4.ZERO)
+	pushes.fill(Vector4.ZERO)
+	car.glass.set_shader_parameter("fracture",Vector4.ZERO)
+	_publish_marks()
+	scratch_delay=0.
+	if not hulls.is_empty():_rebuild()
+
 func _scratch(p: Vector3, tangent: Vector3, pressure: float, dt: float) -> void:
 	# A box contact commonly lies on the bottom edge of the collision shape.
 	p.y=clampf(p.y,.693,1.43)

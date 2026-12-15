@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Берёзовка · Нива</title>
+<style>
+:root{--ink:#203b34;--green:#204d40;--bg:#efe9da;--page:#fbf8ef;--line:#d5cebc;--faint:#627066;--r:#a34527;--gold:#ffce80;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none;padding:0;text-align:left}
+button:disabled{cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #d2853d;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;line-height:1.13}
+h1{font-size:clamp(36px,3.8vw,57px);letter-spacing:-.04em}
+h2{font-size:28px;letter-spacing:-.03em}
+h3{font-size:23px}
+main,nav{max-width:1460px;margin:auto;padding:0 clamp(16px,3.1vw,54px)}
+nav,.row,.between,.stack{display:flex;align-items:center;gap:12px}
+.between,nav{justify-content:space-between}
+.stack{align-items:stretch;flex-direction:column}
+.wrap{flex-wrap:wrap}
+nav{height:74px}
+.brand{font-size:13px;font-weight:650;letter-spacing:.14em;text-transform:uppercase}
+.wordmark{font:italic 900 29px/1 var(--serif);letter-spacing:-1px;margin-right:2px}
+.rule{height:23px;width:1px;background:#a2997f}
+.micro{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.link{border-bottom:1px solid #809085;padding:1px 0;font-weight:600;font-size:14px}
+.link:disabled{opacity:.42}
+nav .row:last-child{gap:22px}
+header{background:#193e35;position:relative;overflow:hidden;border-radius:12px;color:#fff4d8;min-height:180px;isolation:isolate}
+#scene{position:absolute;inset:0;z-index:-1}
+#scene svg{height:100%;width:100%;display:block}
+header:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#183d34 0%,#183d34f5 20%,#193e35cc 36%,transparent 66%)}
+.head{padding:26px 34px 29px}
+.head .micro{color:var(--gold);margin-bottom:9px}
+.head p{margin-top:9px;font-size:15px;color:#efeada;max-width:54%}
+.grid{display:grid;grid-template-columns: minmax(244px,.89fr) minmax(388px,1.52fr) minmax(275px,1fr);gap:17px;margin:17px 0}
+.panel{padding:23px 24px;border:1px solid var(--line);border-radius:11px;background:var(--page)}
+.panel h2+.sub,.sub{color:var(--faint);font-size:13px;margin:5px 0 0}
+h2 em{font-family:'Segoe UI',sans-serif;color:var(--faint);font-size:13px;font-weight:500;letter-spacing:0;font-style:normal}
+.stats .meter{margin-top:13px}
+.bar{height:6px;border-radius:6px;background:#e6e2d3;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.meter .between{font-size:14px;font-weight:550}
+.meter .between span:last-child{font-size:14px;font-weight:700}
+.meter:nth-child(2) i{background:#417a88}
+.meter:nth-child(3) i{background:#bd782c}
+.low,.price,.alert{color:var(--r)}
+.meter.low i{background:var(--r)}
+hr{border:none;border-top:1px solid var(--line);margin:20px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;background:#e9e5d7;border-radius:8px;padding:4px;margin:16px 0 13px}
+.tabs button{flex:auto;font-weight:600;text-align:center;padding:8px 7px;border-radius:6px;font-size:14px}
+.tabs [aria-pressed=true],.primary{background:var(--green);color:white}
+.tabs button:not([aria-pressed=true]):hover{background:#dad7c7}
+.choice{padding:12px 9px;width:100%;display:flex;align-items:center;gap:12px;border-top:1px solid #e3dece;border-radius:3px}
+.choice b,.choice small{display:block}
+.choice b{line-height:1.3}
+.choice small{font-size:13px;color:var(--faint);margin-top:3px}
+.choice .meta{flex-shrink:0;text-align:right;font-size:13px;font-weight:600;margin-left:auto}
+.choice .meta b{font-size:15px;color:var(--green)}
+.choice .meta b.price{color:var(--r)}
+.choice:not(:disabled):hover{background:#e8eddf}
+.choice:disabled{color:#797d72;background:#f6f3e9}
+.choice:disabled small{color:#827360}
+.choice:disabled .meta{color:#7a7f75}
+.choice:disabled .meta b{opacity:.75}
+.arrow{font-size:19px;color:#899484}
+#options{min-height:275px}
+.forecast{background:#eae5d4;border-radius:6px;padding:12px 14px;font-size:14px}
+.forecast b{display:block;font-weight:650;margin-bottom:3px}
+#last{border-left:3px solid #a2542e;padding-left:13px;min-height:46px;font-size:14px}
+#last b{display:block}
+#last small{display:block;color:var(--faint);font-size:13px;margin-top:4px}
+#money{font:bold 36px var(--serif);letter-spacing:-1px}
+.muted{color:var(--faint)}
+.ledger{font-size:13px;padding:8px 0;border-bottom:1px dotted #ccc4af;align-items:baseline;gap:8px}
+.ledger time{font-weight:600;white-space:nowrap;color:var(--faint)}
+.ledger span{flex:1}
+.ledger b{white-space:nowrap}
+.data{margin-top:8px;font-size:14px;display:grid;grid-template-columns:1fr auto;gap:7px 10px}
+.data strong{font-weight:600;text-align:right}
+.contents .micro{margin-top:14px;color:var(--faint)}
+footer{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--faint);padding:0 0 30px}
+#quick{margin-top:15px;display:flex;gap:9px;flex-wrap:wrap}
+#quick button{padding:11px 15px;border-radius:7px;font-size:14px;font-weight:600}
+#quick .ghost,.ghost{box-shadow:inset 0 0 0 1px #b7bfad}
+.primary:hover,.primary:focus{background:#153b32}
+.primary:disabled,.ghost:disabled{opacity:.5}
+#quick button:first-child{flex-grow:1;text-align:center}
+.ghost:not(:disabled):hover{background:#e8ebdf}
+dialog{max-width:min(850px,93vw);max-height:90vh;background:var(--page);border:0;border-radius:14px;padding:29px;color:var(--ink);box-shadow:0 15px 65px #0e201f38}
+dialog::backdrop{background:#10231dc4}
+dialog p,dialog li{font-size:15px;max-width:76ch;margin:12px 0}
+dialog h3{margin:20px 0 10px}
+dialog .close{font-size:24px;padding:2px 9px}
+dialog .primary, dialog .ghost{display:inline-block;padding:10px 15px;border-radius:7px;font-weight:600;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:21px 0}
+.scenario{border:1px solid var(--line);padding:17px;border-radius:9px;display:flex;flex-direction:column;gap:10px}
+.scenario h3{margin:0;font-size:21px}
+.scenario .small{font-size:13px;color:var(--faint);margin-bottom:auto}
+.scenario>strong{font:bold 28px var(--serif)}
+.spark{display:flex;gap:6px;align-items:end;height:84px;border-bottom:1px solid var(--line)}
+.spark i{flex:1;background:#5a826a;border-radius:3px 3px 0 0}
+.spark i:last-child{background:#b45e34}
+details{margin-top:12px;font-size:14px}
+summary{font-weight:600}
+@media(min-width:1650px){main,nav{max-width:1640px}.panel{padding:28px 30px}body{font-size:17px}.choice small,.choice .meta,.data,.ledger{font-size:15px}.micro{font-size:13px}header{min-height:217px}.head{padding:32px 38px}.head p{font-size:18px}}
+@media(max-width:1100px){main,nav{padding:0 17px}.grid{gap:12px;grid-template-columns:238px 1.55fr 1fr}.panel{padding:18px 16px}.tabs button{font-size:13px;padding:7px 4px}.choice{gap:6px;padding:11px 4px}}
+@media(max-width:940px){.grid{grid-template-columns:1fr 1.6fr}.book{grid-column:span 2}.head p{max-width:70%}.book #entries{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}.brand{display:none}.rule{display:none}}
+@media(max-width:660px){nav{height:61px}nav .row:last-child{gap:13px}nav .link{font-size:13px}main,nav{padding:0 10px}.grid{display:flex;flex-direction:column;margin:10px 0}.head{padding:19px 16px}.head p{font-size:13px;max-width:81%}#scene svg{transform:translateX(10%)}header{min-height:152px}.head h1{font-size:33px}header:after{background:linear-gradient(90deg,#183d34fc,#183d34b8 56%,transparent)}.panel{padding:15px}.condition{display:contents}.condition>h2,.condition hr{display:none}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 19px;padding:12px;background:var(--page);border-radius:9px}.stats .meter{margin:0}.contents{order:3;padding:17px;background:var(--page);border-radius:9px}.book #entries{display:block}.week{grid-template-columns:1fr}.tabs button{font-size:13px}.wordmark{font-size:23px}.choice small{font-size:12px}.arrow{display:none}dialog{padding:20px}.actions h2{font-size:24px}.actions .sub{font-size:12px}#options{min-height:0}footer{flex-direction:column;align-items:start}}
+</style></head>
+<body>
+<nav><div class="row"><span class="wordmark">Нива</span><span class="rule"></span><span class="brand">Берёзовка</span></div>
+<div class="row"><button id="week" class="link">Три пути</button><button id="rules" class="link">Правила</button><button id="reset" class="link">Заново</button></div></nav>
+<main>
+<header><div id="scene" aria-hidden="true"></div><div class="head"><div class="micro" id="day"></div><h1 id="greet"></h1><p id="weather"></p></div></header>
+<div class="grid">
+<aside class="condition panel"><h2>Самочувствие</h2><section id="stats" class="stats"></section><hr><section id="stores" class="contents"></section></aside>
+<section class="actions panel">
+<div class="between"><h2 id="question">Чем займёмся?</h2><button class="link" id="undo">Отменить ход</button></div>
+<div class="tabs" id="groups"></div>
+<div id="options"></div>
+<div id="quick"></div>
+</section>
+<aside class="book panel">
+<div class="between"><span class="micro muted">В кармане</span><strong id="money"></strong></div>
+<div id="totals"></div><hr>
+<div id="last" aria-live="polite"></div><hr>
+<div class="stack"><div id="tip" class="forecast"></div><div class="between"><h3>За сегодня</h3><button class="link" id="story">Все дни</button></div></div>
+<div id="entries"></div>
+</aside>
+</div>
+<footer><span>Проверка игрового баланса · Время идёт только после выбора дела.</span><span>Ходы не влияют на сохранение в Godot.</span></footer>
+</main>
+<dialog id="dialog"><div class="between"><h2 id="dialogTitle"></h2><button aria-label="Закрыть" class="close" id="close">×</button></div><div id="modal"></div></dialog>
+<script src="rules.js"></script><script src="routes.js"></script><script src="view.js"></script>
+</body></html>

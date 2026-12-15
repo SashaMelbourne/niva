@@ -14,6 +14,7 @@ var time:=0.
 var approach:=false
 var last_beat:=-1
 var save_path:=""
+var shared_save:=Callable()
 var message:=""
 var message_time:=0.
 
@@ -38,6 +39,9 @@ func setup(player) -> void:
 func restore() -> void:
 	var file:=ConfigFile.new()
 	if save_path.is_empty() or file.load(save_path)!=OK:return
+	read_from(file)
+
+func read_from(file: ConfigFile) -> void:
 	var now:=Time.get_unix_time_from_system()
 	for i in beds.size():
 		var bed=beds[i]
@@ -51,9 +55,7 @@ func restore() -> void:
 			bed.tick(0.)
 		bed.refresh()
 
-func save() -> bool:
-	if save_path.is_empty():return true
-	var file:=ConfigFile.new()
+func write_to(file: ConfigFile) -> void:
 	var now:=Time.get_unix_time_from_system()
 	for i in beds.size():
 		var bed=beds[i]
@@ -61,6 +63,12 @@ func save() -> bool:
 		file.set_value(str(i),"crop",bed.crop)
 		file.set_value(str(i),"ripe",now+bed.remaining)
 		file.set_value("food",str(i),stores[i])
+
+func save() -> bool:
+	if shared_save.is_valid():return shared_save.call()
+	if save_path.is_empty():return true
+	var file:=ConfigFile.new()
+	write_to(file)
 	var tmp:=save_path+".tmp"
 	if file.save(tmp)!=OK:return false
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(save_path))==OK
