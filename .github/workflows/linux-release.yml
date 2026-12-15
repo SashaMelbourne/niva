@@ -48,15 +48,11 @@ jobs:
           fi
           export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name 'lvp*.json' -print -quit)"
           test -s "$VK_DRIVER_FILES"
-          # Keep startup diagnostics even when a virtual display or driver stalls.
-          xvfb-run -a bash -e -s <<'TEST' 2>&1 | tee survival.log
-          ( sleep 45 >/dev/null 2>&1; ps -C Niva.x86_64 -o etimes,pcpu,rss,stat,wchan; xwininfo -root -tree ) &
-          monitor=$!
-          trap 'kill "$monitor" 2>/dev/null || true' EXIT
-          timeout -k 5s 150s stdbuf -oL -eL ./Niva-Linux/Niva.x86_64 --verbose \
+          # Only one frame on a CPU renderer. Skip LLVM optimizations for cold shaders.
+          export GALLIVM_PERF=no_opt
+          timeout -k 5s 240s xvfb-run -a stdbuf -oL -eL ./Niva-Linux/Niva.x86_64 \
             --audio-driver Dummy --disable-vsync --rendering-driver vulkan \
-            --resolution 640x360 --fixed-fps 30 --quit-after 2 -- --survival
-          TEST
+            --resolution 480x270 --fixed-fps 30 --quit-after 1 -- --survival 2>&1 | tee survival.log
           grep -F 'VILLAGE READY' survival.log
           grep -F 'Forward+' survival.log
           ! grep -E '^(SCRIPT )?ERROR:' survival.log
