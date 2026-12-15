@@ -1,0 +1,56 @@
+name: Linux release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Тег релиза
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Скачать архив из релиза
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" \
+            --pattern Niva-Linux.tar.gz --pattern SHA256SUMS -- "$TAG"
+          grep -E '^[0-9a-f]{64}  Niva-Linux\.tar\.gz$' SHA256SUMS | sha256sum --check -
+          tar -xzf Niva-Linux.tar.gz
+          test -x Niva-Linux/Niva.x86_64
+          test -s Niva-Linux/Niva.pck
+          test -s Niva-Linux/linux-start.txt
+
+      - name: Проверить езду, грязь и следы
+        run: |
+          ./Niva-Linux/Niva.x86_64 --headless --fixed-fps 60 --quit-after 520 -- --test 2>&1 | tee drive.log
+          grep -F 'TEST PASS' drive.log
+          ! grep -E '^(SCRIPT )?ERROR:' drive.log
+
+      - name: Запустить выживание с Vulkan
+        run: |
+          if ! command -v xvfb-run || ! command -v xauth || ! compgen -G '/usr/share/vulkan/icd.d/lvp*.json'; then
+            sudo apt-get update -qq
+            sudo apt-get install -y xvfb xauth mesa-vulkan-drivers libvulkan1
+          fi
+          export VK_DRIVER_FILES="$(find /usr/share/vulkan/icd.d -name 'lvp*.json' -print -quit)"
+          test -s "$VK_DRIVER_FILES"
+          xvfb-run -a ./Niva-Linux/Niva.x86_64 --display-driver x11 --audio-driver Dummy \
+            --rendering-driver vulkan --resolution 960x540 --fixed-fps 30 --quit-after 5 \
+            -- --survival 2>&1 | tee survival.log
+          grep -F 'VILLAGE READY' survival.log
+          grep -F 'Forward+' survival.log
+          ! grep -E '^(SCRIPT )?ERROR:' survival.log
