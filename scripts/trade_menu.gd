@@ -97,7 +97,7 @@ func close() -> void:
 	hide()
 
 func _process(dt: float) -> void:
-	trade.advance(dt)
+	if not trade.homestead or not trade.homestead.survival:trade.advance(dt)
 	if not visible:return
 	if remaining>0.:
 		remaining=maxf(0.,remaining-dt)
@@ -118,6 +118,10 @@ func _confirm() -> void:
 	if list.is_empty() or remaining>0.:return
 	if mode!=Trade.PHONE and (not driver.shop.inside or driver.shop.counter!=mode):return
 	var id:=list[choice]
+	if mode==Trade.SHOP and driver.life.survival:
+		result=driver.life.buy(id)
+		_refresh()
+		return
 	if id==-1:
 		remaining=SHIFT
 		result="Расставляешь товар на полках…"
@@ -183,7 +187,7 @@ func _paint() -> void:
 		paper.draw_texture_rect(Sign.NAMEPLATE,Rect2(25,21,231,27.3),false)
 		_text(25,79,"Заказ в сельпо   /   Берёзовка" if mode==Trade.PHONE else "Выдача заказов   /   Берёзовка",17,tint)
 	_text(WIDTH-22,42,"×",29,Color.WHITE,true)
-	_text(27,136,["Продукты","Каталог   ·   доставка 45 с","Мои заказы"][mode],20,INK)
+	_text(27,136,["Продукты","Каталог   ·   45 мин" if driver.life.survival else "Каталог   ·   доставка 45 с","Мои заказы"][mode],20,INK)
 	_text(WIDTH-28,136,"%d ₽"%driver.inventory.rubles,22,accent,true)
 	for i in list.size():
 		var id:=list[i]
@@ -193,8 +197,8 @@ func _paint() -> void:
 		if active:_box(rect,tint)
 		if id==-1:
 			_box(rect,accent)
-			_text(35,y+39,"Расставить товар",19,Color.WHITE)
-			_text(WIDTH-36,y+39,"+ %d ₽"%Trade.WAGE,20,Color.WHITE,true)
+			_text(35,y+39,("Смена  ·  5 ч  ·  до 19:00" if driver.life.s.owed==0 else "Смена  ·  долг −180 ₽") if driver.life.survival else "Расставить товар",19,Color.WHITE)
+			_text(WIDTH-36,y+39,"+ %d ₽"%(Trade.WAGE-180 if driver.life.survival and driver.life.s.owed else Trade.WAGE),20,Color.WHITE,true)
 			if remaining>0.:paper.draw_rect(Rect2(31,y+54,430.*(1.-remaining/SHIFT),3),tint)
 			continue
 		paper.draw_texture_rect_region(Inventory.GOODS,Rect2(31,y+5,54,54),Inventory.goods_region(id))
@@ -202,7 +206,7 @@ func _paint() -> void:
 		var amount:="%d ₽"%Trade.PRICES[id-Inventory.FIRST_GOOD]
 		if trade.orders.has(id):
 			var wait:=ceili(trade.orders[id])
-			amount="%d с"%wait if wait>0 else ("Забрать" if mode==Trade.PICKUP else "В ПВЗ")
+			amount=(("%d мин" if driver.life.survival else "%d с")%wait) if wait>0 else ("Забрать" if mode==Trade.PICKUP else "В ПВЗ")
 		_text(WIDTH-35,y+39,amount,18,accent,true)
 	if mode==Trade.PICKUP and list.is_empty():
 		_text(32,249,"Посылок пока нет",24,INK)
@@ -210,6 +214,8 @@ func _paint() -> void:
 	if mode==Trade.PHONE:
 		_text(29,599,"Оплата сразу. Получение у стойки в сельпо.",16,MUTED)
 	var msg:=result
+	if food and driver.life.survival and msg.is_empty():
+		msg="Покупка 30 мин   ·   Батон ×2   ·   Крупа ×3"
 	if msg.is_empty():
 		msg=["Выбери продукт или помоги с выкладкой.","Можно заказать по одной вещи каждого вида.","Оплаченные заказы хранятся здесь."][mode]
 	if error:msg="Ошибка записи. Покупки могут не сохраниться."

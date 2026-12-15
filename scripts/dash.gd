@@ -56,7 +56,7 @@ func _speedometer(w: float,h: float) -> void:
 func _info(h: float) -> void:
 	if driver.life.journal or driver.life.task!="":return
 	var fade:=1.-smoothstep(4.8,7.5,time)
-	if fade>.001:
+	if fade>.001 and not driver.life.survival:
 		txt(Vector2(43,58),"Б Е Р Ё З О В К А",20,Color(ink,fade))
 		txt(Vector2(44,83),"Октябрь    /    +4 °C",14,Color(ink,fade*.9))
 	if time-last_hint<2.6 and notice.begins_with("Заказ"):
@@ -67,6 +67,11 @@ func _info(h: float) -> void:
 		panel.bg_color=Color(.052,.066,.059,.91)
 		panel.set_corner_radius_all(8)
 		var guide:=[["W A S D   /   ← ↑ ↓ →","Движение"],["E","Взаимодействие, вход, покупка"],["1   /   2   /   3","Семена у вскопанной грядки"],["Tab","Инвентарь и деньги"],["P","Телефон и заказы Wildberries"],["Пробел","Ручной тормоз"],["Shift","Пониженная передача"],["R","Вернуться на дорогу"],["Колесо   /   +  −","Масштаб"],["Удерживать C","Салон на стоянке"],["F   /   M","Фары   /   звук"],["H   /   F11","Приборы   /   полный экран"],["F1   /   Esc","Справка   /   выход"]]
+		if driver.life.survival:
+			guide[7][1]="Трактор на стоянке"
+			guide[12][1]="Справка   /   пауза"
+			guide.append(["G   /   Пробел","Карта   /   сменить путь"])
+			guide.append(["F   /   Shift пешком","Еда и фляга   /   бег"])
 		guide.insert(2,["J   /   Q","Ежедневник   /   сменить действие"])
 		guide.insert(3,["T   /   N   /   B","Радио   /   запись   /   громкость"])
 		var height:=guide.size()*30+31

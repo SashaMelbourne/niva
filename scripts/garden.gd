@@ -13,6 +13,7 @@ var yaw:=0.
 var time:=0.
 var approach:=false
 var last_beat:=-1
+var survival
 var save_path:=""
 var shared_save:=Callable()
 var message:=""
@@ -28,7 +29,7 @@ func build(village,center: Vector3) -> void:
 		village.land.yard_patch(at,Bed.SIZE*.5,.92,.28)
 		beds.append(bed)
 	var args:=OS.get_cmdline_user_args()
-	if DisplayServer.get_name()!="headless" and not args.has("--garden-video") and not args.has("--guest-garden"):
+	if not village.get_parent().survival and DisplayServer.get_name()!="headless" and not args.has("--garden-video") and not args.has("--guest-garden"):
 		save_path=SAVE
 		restore()
 
@@ -49,7 +50,9 @@ func read_from(file: ConfigFile) -> void:
 		bed.stage=clampi(int(file.get_value(key,"stage",0)),Bed.FALLOW,Bed.RIPE)
 		bed.crop=clampi(int(file.get_value(key,"crop",0)),0,2)
 		stores[i]=maxi(0,int(file.get_value("food",key,0)))
-		if bed.stage==Bed.WET:
+		if survival:
+			bed.remaining=file.get_value(key,"growth",0.)
+		elif bed.stage==Bed.WET:
 			var ready:=float(file.get_value(key,"ripe",now))
 			bed.remaining=clampf(ready-now,0.,Bed.TIMES[bed.crop])
 			bed.tick(0.)
@@ -61,7 +64,8 @@ func write_to(file: ConfigFile) -> void:
 		var bed=beds[i]
 		file.set_value(str(i),"stage",bed.stage)
 		file.set_value(str(i),"crop",bed.crop)
-		file.set_value(str(i),"ripe",now+bed.remaining)
+		if survival:file.set_value(str(i),"growth",bed.remaining)
+		else:file.set_value(str(i),"ripe",now+bed.remaining)
 		file.set_value("food",str(i),stores[i])
 
 func save() -> bool:
@@ -75,7 +79,8 @@ func save() -> bool:
 
 func _physics_process(dt: float) -> void:
 	message_time=maxf(.0,message_time-dt)
-	for bed in beds:bed.tick(dt)
+	if not survival:
+		for bed in beds:bed.tick(dt)
 
 func scan(player) -> void:
 	nearby=null
@@ -97,6 +102,7 @@ func prompt() -> String:
 	if target:
 		if approach:return "Подойти к грядке"
 		return ["Перекапываю землю…","Сажаю…","Поливаю…","","Собираю урожай…"][target.stage]
+	if survival:return survival.plot_prompt(nearby)
 	var name_of_crop: String=Bed.NAMES[nearby.crop]
 	match nearby.stage:
 		Bed.FALLOW:return "E    Вскопать"
@@ -108,6 +114,7 @@ func prompt() -> String:
 
 func start(player) -> void:
 	if not nearby or nearby.stage==Bed.WET:return
+	if survival and not survival.can_garden(nearby):return
 	var center: Vector3=nearby.position
 	var local: Vector3=player.position-center
 	var best:=INF
@@ -162,6 +169,11 @@ func advance(player,dt: float) -> void:
 	if param!="":target.soil.set_shader_parameter(param,smoothstep(.22,.85,progress))
 	if progress<1.:return
 	pose.visible=false
+	if survival:
+		var plot=target
+		target=null
+		survival.finish_plot(plot)
+		return
 	if target.stage==Bed.RIPE:
 		stores[target.crop]+=1
 		message="%s    ·    Урожай отнесён в дом"%Bed.NAMES[target.crop]

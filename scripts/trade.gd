@@ -38,6 +38,8 @@ func exchange(mode: int,id: int) -> String:
 	if id<Inventory.FIRST_GOOD or id>=Inventory.ITEMS.size():return ""
 	if (mode==SHOP)!=(id<Inventory.WB):return ""
 	var price: int=PRICES[id-Inventory.FIRST_GOOD]
+	var playing: bool=homestead!=null and homestead.survival
+	if playing and mode==PICKUP and homestead.s.minute>=1140.:return "Пункт выдачи закрыт до 07:00."
 	if mode==PICKUP:
 		if not orders.has(id):return "Закажи товар в телефоне клавишей P."
 		if orders[id]>0.:return "Посылка ещё в пути."
@@ -48,7 +50,9 @@ func exchange(mode: int,id: int) -> String:
 	if mode==PHONE:
 		orders[id]=DELIVERY
 		stock.rubles-=price
+		if playing:homestead.s.spent+=price
 		save()
+		if playing:return "Оплачено. Доставка за 45 игровых минут."
 		return "Заказ оплачен. Забери в сельпо через %d с."%int(DELIVERY)
 	var target:=stock.put(id)
 	if target==Inventory.EMPTY:return FULL
@@ -65,7 +69,7 @@ func save() -> bool:
 	data.set_value("player","rubles",stock.rubles)
 	data.set_value("player","carried",stock.carried)
 	data.set_value("player","slots",stock.slots)
-	var now:=Time.get_unix_time_from_system()
+	var now:=0. if homestead and homestead.survival else Time.get_unix_time_from_system()
 	for id in orders:data.set_value("orders",str(id),now+orders[id])
 	var tmp:=path+".tmp"
 	if data.save(tmp)!=OK or DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(path))!=OK:
@@ -91,7 +95,7 @@ func restore() -> void:
 	if homestead and data.has_section("house"):homestead.read_from(data)
 	stock.equipment_changed.emit()
 	orders.clear()
-	var now:=Time.get_unix_time_from_system()
+	var now:=0. if homestead and homestead.survival else Time.get_unix_time_from_system()
 	if data.has_section("orders"):
 		for key in data.get_section_keys("orders"):
 			var id:=int(key)

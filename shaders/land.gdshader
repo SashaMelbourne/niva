@@ -20,6 +20,9 @@ uniform vec4 wake[16];
 uniform bool rippling;
 uniform bool walking_in_water;
 uniform bool on_foot;
+uniform float snow_cover=0.;
+uniform float shovel_x=-500.;
+uniform float rainfall=0.;
 uniform vec4 shoe_left;
 uniform vec4 shoe_right;
 uniform float crouch;
@@ -223,6 +226,13 @@ void fragment() {
 		EMISSION*=mix(1.,shadow,.54);
 		contact*=shadow;
 	}
+	ALBEDO*=1.-rainfall*.17;
+	ROUGHNESS*=1.-rainfall*.25;
+	float powder=clamp(snow_cover*(1.-.54*road-.23*worn.r-1.6*rut-.84*shoe.x)*( .84+.18*grit),0.,1.);
+	if(p.x>5.47 && p.x<shovel_x){
+		powder*=mix(.12,1.,smoothstep(.41,.69,abs(p.y+10.36)+.11*grit));
+	}
+	ALBEDO=mix(ALBEDO,vec3(.69,.78,.85)*(.76+.26*mid)*contact,powder);
 	AO=(1.-.22*rut)*contact*(1.-.69*worn.g)*(1.-.29*shoe.x*(1.-pool));
 	AO_LIGHT_AFFECT=.26;
 

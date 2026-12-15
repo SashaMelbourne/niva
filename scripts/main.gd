@@ -35,7 +35,9 @@ const Trade=preload("res://scripts/trade.gd")
 var trade_menu:=preload("res://scripts/trade_menu.gd").new()
 var inventory_menu:=preload("res://scripts/inventory_menu.gd").new()
 var audio
-var life:=preload("res://scripts/homestead.gd").new()
+const Homestead=preload("res://scripts/homestead.gd")
+var life: Homestead
+var survival:=false
 var vehicle_probe: ReflectionProbe
 var driver_fill:=OmniLight3D.new()
 var paint_view: SubViewport
@@ -53,6 +55,9 @@ func _ready() -> void:
 	for opt in args:
 		if opt.begins_with("--view="):single=opt.trim_prefix("--view=")
 	captures=single!=""
+	var classic:=headless or testing or preview or captures or args.has("--drive") or args.has("--guest-garden") or args.has("--walk") or args.has("--clean") or args.has("--bench")
+	survival=get_tree().get_meta("survival",args.has("--survival") or not classic)
+	life=preload("res://scripts/survival.gd").new() if survival else Homestead.new()
 	_inputs()
 	_light()
 	_camera()
@@ -125,7 +130,7 @@ func _apps() -> void:
 	var guest:=headless or car.auto_drive or args.has("--guest-garden") or args.has("--snapshots") or args.has("--shop-video")
 	add_child(life)
 	life.setup(self,trade_menu.trade)
-	trade_menu.setup(driver,"" if guest else "user://trade.cfg")
+	trade_menu.setup(driver,"" if guest else ("user://survival.cfg" if survival else "user://trade.cfg"))
 	life.start()
 	if not headless:
 		audio=preload("res://scripts/audio.gd").new()
@@ -381,6 +386,11 @@ func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and inspecting:
 		_inspect_car(false)
 
+func change_mode() -> void:
+	if not trade_menu.trade.save():return
+	get_tree().set_meta("survival",not survival)
+	get_tree().reload_current_scene.call_deferred()
+
 func _unhandled_input(e: InputEvent) -> void:
 	if car.auto_drive:return
 	if life.handle(e):return
@@ -396,6 +406,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMagnifyGesture:zoom=clampf(zoom/e.factor,3.75,39.)
 	if not (e is InputEventKey and e.pressed and not e.echo):return
 	match e.physical_keycode:
+		KEY_F8:
+			if not survival:change_mode()
 		KEY_P:
 			_inspect_car(false)
 			trade_menu.open(Trade.PHONE)
@@ -449,7 +461,7 @@ func _process(dt: float) -> void:
 	_follow(dt)
 	if overlay:
 		overlay.update_dash(car,elapsed)
-		life.hud.visible=overlay.visible and overlay.canvas.visible and not overlay.help
+		life.hud.visible=(overlay.visible and overlay.canvas.visible and not overlay.help) or life.journal
 	if audio and not muted_for_exit:audio.mix_car(car,dt,driver.indoors())
 	if muted_for_exit:animals.silence()
 	if single!="":

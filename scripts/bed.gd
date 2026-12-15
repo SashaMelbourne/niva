@@ -113,7 +113,7 @@ func refresh() -> void:
 
 func _update_growth() -> void:
 	var size:=1.-remaining/float(TIMES[crop])
-	plants.visible=stage>=WET and size>.055
+	plants.visible=stage>=SOWN and remaining>0. and size>.055 or stage==RIPE
 	plants.scale=Vector3(1.,maxf(.001,smoothstep(.0,.98,size)),1.)
 
 func tick(dt: float) -> void:

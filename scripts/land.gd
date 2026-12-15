@@ -64,6 +64,7 @@ func setup(mirror: Texture2D) -> void:
 	var file := FileAccess.open("res://assets/land.bin",FileAccess.READ)
 	heights=file.get_buffer(4*GRID*GRID).to_float32_array()
 	masks=file.get_buffer(4*WIDTH*WIDTH)
+	if get_parent().get("survival"):preload("res://scripts/village_map.gd").clear_lane(masks,WIDTH)
 	lots=JSON.parse_string(FileAccess.get_file_as_string("res://assets/lots.json"))
 	var body := StaticBody3D.new()
 	var shape := HeightMapShape3D.new()

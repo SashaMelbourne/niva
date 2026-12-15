@@ -82,7 +82,7 @@ func fallback() -> void:
 
 func _process(dt: float) -> void:
 	if index<0:return
-	if driver.state!=driver.DRIVING:
+	if driver.state!=driver.DRIVING and not (driver.life.survival and driver.home.inside and driver.life.s.radio):
 		off()
 		return
 	if index!=0:return

@@ -92,6 +92,7 @@ func plant(builder,terrain) -> void:
 		add_tree(lot[0]+lot[2]*6.43,lot[1]+(17.2 if shop else 6.84),1.13,false)
 		add_tree(lot[0]+lot[2]*(17.5 if shop else 12.75),lot[1]+6.24,.79,true)
 	for pt in [Vector2(5,-13),Vector2(-4.3,12),Vector2(7.84,6.61),Vector2(11,-5),Vector2(-5.4,-9.6),Vector2(-8,-11.2)]:
+		if builder.get_parent().survival and pt.y< -9. and pt.x<0.:pt.y-=4.2
 		add_tree(pt.x,pt.y,rng.randf_range(.74,1.13),true)
 	for i in 2150:
 		var x:=rng.randf_range(-215.,215.)

@@ -4,6 +4,8 @@ render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/cutaway.gdshaderinc"
 uniform sampler2D concrete_tex : source_color,filter_linear_mipmap,repeat_enable;
 uniform vec4 mowing_rect;
+uniform float snow_cover=0.;
+uniform float summer=0.;
 uniform float mown_x = -500.;
 void vertex(){
 	kind=INSTANCE_CUSTOM.x;
@@ -33,7 +35,7 @@ void fragment(){
 		surf*=1.28+grain*.68;
 		BACKLIGHT=surf*.31;
 	}
-	ALBEDO=surf;
+	ALBEDO=mix(surf*mix(vec3(1.),vec3(.69,1.31,.72),summer*step(8.5,kind)),vec3(.51,.61,.7),snow_cover*.73);
 	ROUGHNESS=.79;
 	SPECULAR=.26;
 }

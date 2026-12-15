@@ -21,6 +21,7 @@ const DIARY:=[
 	["15 октября","Спросил у Зои. Хохотала, пока ставила чайник. Оказывается, «Севером» отец называл старый холодильник под лестницей."],
 	["16 октября","Замок щёлкнул сразу. Внутри лежали две катушки лески, коробка ёлочных игрушек и кассета. На ней мой голос. Мне лет семь."],
 	["17 октября","Перемотал на начало. Сначала долго слышно, как дождь стучит по крыше. Потом отец говорит, что научит меня водить, как только достану до педалей."]]
+var survival:=false
 var game
 var d
 var car
@@ -29,7 +30,7 @@ var stock
 var trade
 var yard:=Yard.new()
 var tools:=preload("res://scripts/chores.gd").new()
-var hud:=preload("res://scripts/journal.gd").new()
+var hud
 var radio:=preload("res://scripts/cassette.gd").new()
 var day:=1
 var energy:=75
@@ -75,6 +76,7 @@ func setup(world,economy) -> void:
 	yard.build(self)
 	d.add_child(tools)
 	tools.build()
+	if not hud:hud=preload("res://scripts/journal.gd").new()
 	add_child(hud)
 	hud.setup(self)
 	add_child(radio)
@@ -271,6 +273,7 @@ func travel(i: int) -> void:
 	journal=false
 	car.hold_for_driver(true)
 	d.state=d.WALKING
+	d.collision_mask=1|4
 	d.progress=1.
 	d.luggage.visible=true
 	d.velocity=Vector3.ZERO
@@ -396,13 +399,20 @@ func view_size() -> float:
 	if task=="mow":return 4.89
 	return 3.47 if seating else 3.94
 
+func task_seconds() -> float:
+	return ACTIONS[task][1]
+
+func task_pose() -> String:
+	return task
+
 func advance(dt: float) -> void:
 	if journal:return
 	time+=dt
-	var duration: float=ACTIONS[task][1]
+	var duration: float=task_seconds()
 	var ratio:=clampf(time/maxf(.01,duration),0.,1.)
-	if task=="mow":
+	if task in ["mow","snow"]:
 		var p:=location(7)+Vector3.RIGHT*3.94*smoothstep(.03,.94,ratio)
+		if survival:p.z+=get("mow_line")*.22
 		p.y=d.land.at(p.x,p.z)
 		if not free_at(p,false):
 			stop_task()
@@ -410,17 +420,18 @@ func advance(dt: float) -> void:
 			return
 		d.velocity=(p-d.position)/dt
 		d.position=p
-		yard.cut(p.x+.49)
+		if task=="mow":yard.cut(p.x+.49)
+		else:d.land.ground.set_shader_parameter("shovel_x",p.x+.64)
 	d.rig.walk(d,dt)
-	tools.apply(d,task,time,ratio)
-	yard.animate(task,ratio)
+	tools.apply(d,task_pose(),time,ratio)
+	yard.animate(task_pose(),ratio)
 	if seating:
-		if floori(time/2.)>floori((time-dt)/2.):energy=mini(100,energy+(5 if fire else 3))
+		if not survival and floori(time/2.)>floori((time-dt)/2.):energy=mini(100,energy+(5 if fire else 3))
 		return
 	var current:=floori(ratio*(2. if task=="wood" else 3.)-.56)
 	if current>=0 and current!=beat and task!="sleep":
 		beat=current
-		var sound: String={"wood":"chop","mow":"swish","house":"hammer","fence":"hammer","plugs":"metal","tires":"metal","body":"hammer","cook":"splash","heat":"chop"}.get(task,"rustle")
+		var sound: String={"wood":"chop","mow":"swish","house":"hammer","fence":"hammer","plugs":"metal","tires":"metal","body":"hammer","cook":"splash","heat":"chop"}.get(task_pose(),"rustle")
 		d.sound.emit(sound)
 	if ratio>=1.:finish()
 

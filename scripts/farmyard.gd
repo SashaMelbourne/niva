@@ -215,14 +215,20 @@ func sync() -> void:
 	for i in stacked.size():stacked[i].visible=i<life.wood
 	cut(500. if life.mown else -500.)
 	pile.visible=life.mown
-	while herd.size()<life.kids+2:
+	var adults:=3 if life.survival and life.s.doe else 2
+	while herd.size()<life.kids+adults:
 		var n:=herd.size()-2
 		herd.append(animals.add(animals.GOAT,-12.56-.592*n,12.84+.54*sin(n),.85,pasture,.515+.032*n,1))
-	while herd.size()>life.kids+2:
+	while herd.size()>life.kids+adults:
 		var kid=herd.pop_back()
 		animals.herd.erase(kid)
 		kid.shadow.queue_free()
 		kid.mesh.queue_free()
+	if life.survival and herd.size()>2:
+		for i in range(2,herd.size()):
+			var size:=.89 if i<adults else minf(.78,.515+.046*life.s.ages[i-adults])
+			herd[i].mesh.scale=Vector3.ONE*size
+			herd[i].size=size
 	if spare:
 		spare.queue_free()
 		spare=null

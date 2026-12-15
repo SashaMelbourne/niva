@@ -54,6 +54,19 @@ func build() -> void:
 	rod(Vector3(0,.02,0),Vector3(0,.035,0),.139,"adb1aa")
 	rod(Vector3(0,.036,0),Vector3(0,.049,0),.112,"b89341")
 	prop("bucket")
+	rod(Vector3(0,0,-.17),Vector3(0,0,2.52),.013,"d29857")
+	rod(Vector3(0,0,-.17),Vector3(0,0,.24),.029,"49382a")
+	rod(Vector3(0,0,2.52),Vector3(0,-1.85,2.86),.004,"efdcb5")
+	rod(Vector3(0,-1.85,2.86),Vector3(0,-1.72,2.86),.023,"e13819")
+	prop("pole")
+	rod(Vector3(0,0,-.61),Vector3(0,0,.66),.022,"a4763c")
+	box(Vector3(0,0,.771),Vector3(.58,.064,.37),"436881")
+	box(Vector3(0,.067,.623),Vector3(.58,.15,.035),"38576b")
+	box(Vector3(0,0,.965),Vector3(.59,.051,.041),"b1b8c2")
+	prop("shovel")
+	box(Vector3(0,0,0),Vector3(.56,.379,.45),"b88349",16)
+	for side in [-1,1]:box(Vector3(side*.21,0,0),Vector3(.041,.395,.464),"553e27")
+	prop("box")
 	visible=false
 
 func place(id: String,pos: Vector3,rot:=Vector3.ZERO) -> void:
@@ -91,6 +104,22 @@ func apply(d,id: String,t: float,f: float) -> void:
 			place("diary",Vector3(-.046,1.009+.01*sin(t*2.),.945),Vector3(-.64,0,0))
 			left=pivot.transform*Vector3(.185,0,.012)
 			right=pivot.transform*Vector3(-.185,0,.012)
+	elif id=="catch":
+		var cast:=.26+.23*smoothstep(.71,.91,f)+.027*swing
+		place("pole",Vector3(-.18,1.116,.476),Vector3(-cast,.054*sin(t),0))
+		right=pivot.position
+		left=pivot.transform*Vector3(0,0,.207)
+	elif id=="snow":
+		var lift:=smoothstep(.19,.62,fposmod(f*3.,1.))-smoothstep(.76,1.,fposmod(f*3.,1.))
+		bend=.24+.21*(1.-lift)
+		place("shovel",Vector3(-.038,.78+.157*lift,.402),Vector3(.83-lift*.51,.32*lift,0))
+		right=pivot.transform*Vector3(0,0,-.38)
+		left=pivot.transform*Vector3(0,0,.058)
+	elif id in ["load","unload","shift","stack","timber","seedling"]:
+		bend=.16+.18*absf(swing)
+		place("box",Vector3(0,.92+swing*.19,.39),Vector3(0,.38*sin(phase),0))
+		left=pivot.transform*Vector3(.276,-.06,0)
+		right=pivot.transform*Vector3(-.276,-.06,0)
 	elif id=="wood":
 		var u:=fposmod(f*2.,1.)
 		var down:=smoothstep(.283,.561,u)-smoothstep(.69,1.,u)

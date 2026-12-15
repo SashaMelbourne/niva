@@ -28,7 +28,7 @@ func setup(vehicle,terrain) -> void:
 	car=vehicle
 	land=terrain
 	collision_layer=0
-	collision_mask=1|4
+	collision_mask=1 # The on-foot capsule stays behind while the driver is seated.
 	floor_snap_length=.29
 	floor_max_angle=deg_to_rad(48.)
 	capsule.radius=.256
@@ -176,6 +176,7 @@ func _physics_process(dt: float) -> void:
 	rig.pose(progress,door_ground,dt)
 	if progress>=1.:
 		state=WALKING
+		collision_mask=1|4
 		luggage.visible=true
 		velocity=Vector3.ZERO
 		position=_landing()
@@ -185,6 +186,7 @@ func _physics_process(dt: float) -> void:
 		sound.emit("close")
 	elif progress<=0.:
 		state=DRIVING
+		collision_mask=1
 		car.hold_for_driver(false)
 		sound.emit("close")
 
@@ -208,7 +210,10 @@ func _walk(dt: float) -> void:
 	else:
 		var stick:=Input.get_vector("left","right","forward","back")
 		direction=Vector3(stick.x,0.,stick.y).rotated(Vector3.UP,PI/4.)
-	_move(direction,1.53,dt)
+	var pace:=1.53
+	if life and life.survival and state==WALKING and not indoors():
+		pace=life.walk_speed()
+	_move(direction,pace,dt)
 
 func _move(direction: Vector3,speed: float,dt: float) -> void:
 	if direction.length_squared()>.001:

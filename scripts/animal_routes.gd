@@ -20,10 +20,7 @@ func build(village) -> void:
 		grid.default_compute_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 		grid.default_estimate_heuristic=AStarGrid2D.HEURISTIC_OCTILE
 		grid.update()
-	for collider in village.body.get_children():
-		var size: Vector3=collider.shape.size
-		var extent: AABB=collider.transform*AABB(-size*.5,size)
-		_block(Rect2(extent.position.x,extent.position.z,extent.size.x,extent.size.z))
+	add_obstacles(village.body)
 	for lot in village.land.lots:
 		var p:=Vector2(lot[0],lot[1])
 		var facing:= -float(lot[2])
@@ -37,6 +34,12 @@ func build(village) -> void:
 			var cell:=Vector2i(x,z)
 			if by_pond(Vector2(cell)*CELL):
 				land_grid.set_point_solid(cell)
+
+func add_obstacles(body: StaticBody3D) -> void:
+	for collider in body.get_children():
+		var size: Vector3=collider.shape.size
+		var extent: AABB=collider.transform*AABB(-size*.5,size)
+		_block(Rect2(extent.position.x,extent.position.z,extent.size.x,extent.size.z))
 
 func by_pond(p: Vector2) -> bool:
 	return ((p-POND)/Vector2(22.,14.)).length_squared()<1.16*1.16

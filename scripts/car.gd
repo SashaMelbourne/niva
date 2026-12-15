@@ -57,6 +57,9 @@ var damage:=preload("res://scripts/damage.gd").new()
 # Worn plugs lose torque under load. Worn tyres limit the friction circle.
 var ignition:=1.
 var tread:=1.
+var tyre_health: Array=[]
+var weather_grip:=1.
+var hauling:=false
 
 func update_lights() -> void:
 	for i in lights.size():lights[i].visible=lamps_on and damage.broken[i]<.5
@@ -289,7 +292,7 @@ func _physics_process(dt: float) -> void:
 		var dist := REST+.06
 		var lock := (parking and i>=2) or reverse_brake
 		var torque := drive*(665. if low else 458.)*clampf(1.-absf(spin[i])/(24. if low else 64.),.04,1.)
-		torque*=lerpf(.52,1.,ignition)
+		torque*=lerpf(.52,1.,ignition)*(.82 if hauling else 1.)
 		var spray := false
 		if not hit.is_empty() and hit.normal.dot(base.y)>.25:
 			grounded+=1
@@ -315,12 +318,18 @@ func _physics_process(dt: float) -> void:
 			wettest=maxf(wettest,soil.z)
 			var delta_v: float=spin[i]*RADIUS-along
 			var churn:=smoothstep(.64,3.1,absf(delta_v))*smoothstep(.34,.9,dirt)
+			# Deep lugs clear clay most effectively in low range under a measured throttle.
+			var clearing:=0.
+			if low and not tyre_health.is_empty():
+				clearing=smoothstep(.52,.9,tyre_health[i])*(1.-smoothstep(.59,.96,absf(drive)))*weather_grip
+				churn*=1.-.78*clearing
 			var mat_slip:=grass*smoothstep(.59,3.55,absf(delta_v))
 			bog[i]=clampf(bog[i]+dt*(churn*.83-.077-absf(along)*.12-(1.-dirt)*1.47),0.,1.)
 			var friction:=lerpf(.438,.87,soil.x)*(1.-.69*dirt-.14*soil.z)*(1.-.54*bog[i])
 			friction*=1.-.31*mat_slip-.11*coating[i]-.16*grass*track.a
 			if low:friction*=1.+.22*(1.-churn)*dirt
-			friction*=lerpf(.58,1.,tread)
+			friction+=.14*dirt*clearing
+			friction*=lerpf(.58,1.,tread if tyre_health.is_empty() else float(tyre_health[i]))*weather_grip
 			var max_force := load_n*maxf(.08,friction)
 			# A progressive slip curve. A spinning tyre loses bite on wet clay.
 			var bite := 1.-churn*.46

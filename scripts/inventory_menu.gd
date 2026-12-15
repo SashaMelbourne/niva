@@ -15,6 +15,7 @@ const AMBER:=Color("ffc37d")
 const DIM:=Color("cccbbb")
 const POCKET_NAMES:=["Правый карман куртки","Левый карман куртки","Правый карман джинсов","Левый карман джинсов"]
 
+var survival
 var inventory: Inventory
 var at_car:=false
 var selected:=NONE
@@ -98,9 +99,14 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouse:using_mouse=true
 	if not event is InputEventKey:return
 	using_mouse=false
-	if event.physical_keycode==KEY_F and event.pressed and not event.echo and selected!=NONE:
+	if event.physical_keycode==KEY_F and event.pressed and not event.echo and (survival or selected!=NONE):
 		get_viewport().set_input_as_handled()
-		if inventory.consume(selected):selected=NONE
+		if survival:
+			var at:=selected
+			selected=NONE
+			close()
+			survival.eat_slot(at)
+		elif inventory.consume(selected):selected=NONE
 		return
 	if event.physical_keycode in [KEY_TAB,KEY_ESCAPE]:
 		get_viewport().set_input_as_handled()
@@ -277,5 +283,8 @@ func _paint() -> void:
 		for at in cells:
 			if at.x!=Inventory.POCKETS and _active(cells[at]) and _item(at)!=Inventory.EMPTY:
 				hint=Inventory.ITEMS[_item(at)]
+	if survival:
+		_text(Vector2(60,104),survival.bag_status(),18,AMBER)
+		if selected==NONE:hint+="    ·    F    Выпить воды из фляги"
 	_text(Vector2(60,849),hint,17,DIM)
 	_text(Vector2(1380,849),"Tab    Закрыть",17,AMBER if _active(close_button) else INK,true)
