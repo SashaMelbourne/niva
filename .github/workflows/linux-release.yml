@@ -40,7 +40,14 @@ jobs:
           grep -F 'TEST PASS' drive.log
           ! grep -E '^(SCRIPT )?ERROR:' drive.log
 
-      - name: Проверить инициализацию Vulkan и загрузку выживания без отрисовки
+      - name: Запустить и завершить выживание без графики
+        run: |
+          timeout 90s ./Niva-Linux/Niva.x86_64 --headless --fixed-fps 30 --quit-after 30 \
+            -- --survival --guest-garden 2>&1 | tee survival.log
+          grep -F 'VILLAGE READY' survival.log
+          ! grep -E '^(SCRIPT )?ERROR:' survival.log
+
+      - name: Проверить инициализацию Vulkan до сигнала готовности деревни
         run: |
           if ! command -v xvfb-run || ! command -v xauth || ! compgen -G '/usr/share/vulkan/icd.d/lvp*.json'; then
             sudo apt-get update -qq
@@ -50,9 +57,20 @@ jobs:
           test -s "$VK_DRIVER_FILES"
           # The hosted runner has no GPU. Exercise X11, Vulkan and scene setup,
           # leaving frame rendering and performance checks to hardware tests.
-          timeout -k 5s 120s xvfb-run -a stdbuf -oL -eL ./Niva-Linux/Niva.x86_64 \
-            --audio-driver Dummy --rendering-driver vulkan --disable-render-loop \
-            --fixed-fps 30 --quit-after 5 -- --survival 2>&1 | tee survival.log
-          grep -F 'VILLAGE READY' survival.log
-          grep -F 'Forward+' survival.log
-          ! grep -E '^(SCRIPT )?ERROR:' survival.log
+          xvfb-run -a bash -e -s <<'TEST'
+          stdbuf -oL -eL ./Niva-Linux/Niva.x86_64 --audio-driver Dummy --rendering-driver vulkan \
+            --disable-render-loop -- --survival >vulkan.log 2>&1 &
+          game=$!
+          trap 'kill "$game" 2>/dev/null || true; wait "$game" || true; cat vulkan.log' EXIT
+          for attempt in {1..90}; do
+            kill -0 "$game"
+            if grep -q 'VILLAGE READY' vulkan.log; then
+              grep -q 'Vulkan .*Forward+' vulkan.log
+              if grep -E '^(SCRIPT )?ERROR:' vulkan.log; then exit 1; fi
+              exit 0
+            fi
+            sleep 1
+          done
+          echo '::error::Не дождались загрузки деревни с Vulkan'
+          exit 1
+          TEST
