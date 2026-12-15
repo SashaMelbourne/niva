@@ -6,9 +6,9 @@
 
 ## Запуск
 
-Скачай готовую игру для Linux или Windows из [релиза 0.3.0](https://github.com/SashaMelbourne/niva/releases/tag/v0.3.0). Оба архива предназначены для x86-64. Файл `SHA256SUMS` содержит контрольные суммы архивов.
+Скачай игру для macOS, Linux или Windows из [релиза 0.3.0](https://github.com/SashaMelbourne/niva/releases/tag/v0.3.0). Для Windows и Linux нужна архитектура x86-64. Файл `SHA256SUMS` содержит контрольные суммы архивов.
 
-На Mac открой `build/Niva.app`. Если запускаешь из архива, сначала распакуй `Niva-macOS.zip`. В [предыдущем релизе 0.1.7](https://github.com/SashaMelbourne/niva/releases/tag/v0.1.7) ещё старая деревня.
+На Mac с Apple Silicon или Intel распакуй [Niva-macOS.zip](https://github.com/SashaMelbourne/niva/releases/download/v0.3.0/Niva-macOS.zip), перенеси `Niva.app` в «Программы» и открой игру. Сборка использует Metal. Приложение подписано локально (ad hoc) и не проходило нотариальную проверку Apple. Если macOS покажет предупреждение при первом запуске, смотри [справку Apple](https://support.apple.com/ru-ru/guide/mac-help/mh40616/mac).
 
 На Windows запусти `build/Survival/Niva.exe` или распакуй `build/Niva-Survival-Windows.zip` в отдельную папку, оставь `Niva.pck` рядом с `Niva.exe` и запусти `Niva.exe`. Для игры установка Godot и Blender не требуется.
 
